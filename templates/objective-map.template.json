@@ -1,0 +1,29 @@
+{
+  "program": "example-program",
+  "mode": "greenfield",
+  "lastRefreshedAt": "2026-04-04T00:00:00.000Z",
+  "source": {
+    "kind": "contract",
+    "location": "docs/contracts/example-contract.md"
+  },
+  "objectives": [
+    {
+      "objectiveId": "obj-001",
+      "title": "Build the governed capability slice",
+      "status": "ready"
+    }
+  ],
+  "eligiblePackets": [
+    "pkt-001"
+  ],
+  "invariants": [
+    "All packet work must remain inside the owned surface."
+  ],
+  "adapterHints": {
+    "compoundEngineering": {},
+    "gsd": {},
+    "superpowers": {},
+    "ralph": {}
+  }
+}
+

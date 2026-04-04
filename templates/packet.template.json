@@ -1,0 +1,33 @@
+{
+  "packetId": "pkt-001",
+  "objectiveId": "obj-001",
+  "title": "Build the first governed slice",
+  "ownedSurface": {
+    "kind": "path",
+    "paths": [
+      "src/example.js"
+    ],
+    "entities": []
+  },
+  "forbiddenSurface": [
+    "src/routes"
+  ],
+  "prerequisites": [
+    "wave-001 must be active"
+  ],
+  "allowedAdapters": [
+    "compound-engineering",
+    "gsd",
+    "superpowers",
+    "ralph"
+  ],
+  "status": "queued",
+  "requiredEvidence": [
+    "fresh test evidence",
+    "updated packet history"
+  ],
+  "splitPolicy": "needs-split",
+  "blockPolicy": "blocked",
+  "history": []
+}
+

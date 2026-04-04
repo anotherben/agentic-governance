@@ -1,0 +1,14 @@
+{
+  "program": "example-program",
+  "waveId": "wave-001",
+  "status": "draft",
+  "maxPackets": 3,
+  "selectedPackets": [
+    "pkt-001"
+  ],
+  "activeAdapter": null,
+  "humanReviewRequired": true,
+  "startedAt": null,
+  "closedAt": null
+}
+

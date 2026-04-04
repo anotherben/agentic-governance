@@ -1,0 +1,15 @@
+{
+  "name": "agentic-governance",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Governance layer for existing agent workflows and execution tools.",
+  "scripts": {
+    "governance:validate": "node scripts/validate-governance.cjs",
+    "test": "node tests/agentic-governance.test.cjs"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "license": "MIT"
+}
+

@@ -1,0 +1,14 @@
+{
+  "program": "example-program",
+  "blockers": [
+    {
+      "blockerId": "blk-001",
+      "type": "dependency",
+      "status": "open",
+      "packetId": "pkt-001",
+      "summary": "Waiting on upstream prerequisite",
+      "nextAction": "Resolve prerequisite before reopening packet"
+    }
+  ]
+}
+
