@@ -17,6 +17,39 @@ It gives them a governed operating layer so a whole program can stay:
 
 The core idea comes from the AIIMS governance model: treat context rot as a control problem before treating it as a memory problem.
 
+## FAQ: Is AIIMS Already Baked Into Enterprise Skills?
+
+No, not yet.
+
+In helpdesk today, the `enterprise` skills are still mainly a delivery pipeline.
+
+They help with the next piece of work:
+
+- understand the task
+- plan it
+- build it
+- review it
+- verify it
+
+AIIMS is a different layer.
+
+It is governance over execution tools, not a replacement for them.
+
+In practical terms:
+
+- enterprise helps you do the next piece of work well
+- AIIMS helps a whole program not lose the plot across sessions
+
+Also important:
+
+- there are effectively no AIIMS mentions baked into the helpdesk enterprise skill family today
+- helpdesk has separate repo-local AIIMS skills and separate AIIMS runtime commands
+- Agentic Governance is the portable public framing of that AIIMS governance model
+
+If you want the simple version with examples, read:
+
+- [docs/for-humans/aiims-vs-enterprise-for-vibe-coders.md](docs/for-humans/aiims-vs-enterprise-for-vibe-coders.md)
+
 ## Proof, In Plain English
 
 We ran a real multi-session benchmark with the actual `Superpowers` plugin in two branches:
