@@ -270,6 +270,25 @@ It becomes risky when the loop itself starts acting like the owner of scope.
 
 That is why this project treats Ralph as a packet executor, not as a governance system.
 
+## Comparison On One Page
+
+The easiest way to understand this project is to compare it to the tools it is designed to govern.
+
+| System | What it does best | Where it stops | What Agentic Governance adds |
+|---|---|---|---|
+| Superpowers | Strong local stage discipline: planning, TDD, review, verification. | Excellent inside one slice, weaker at keeping a whole long-running program under control across waves and fresh sessions. | Packet boundaries, wave control, blocker taxonomy, artifact-based resume, honest closeout. |
+| Compound Engineering | Strong brainstorm-plan-work-review operating rhythm. | Good workflow engine, but not a full governance layer for program truth. | Objective map, exact packet ownership, evidence-backed state transitions, bounded continuation. |
+| Ralph | Fast iterative execution loops. | Useful as an executor, risky as a de facto owner of scope. | Binds Ralph to one governed packet so loops stay safe and accountable. |
+
+The short version is:
+
+- Superpowers helps execute a packet well
+- Compound Engineering helps execute a packet with a strong workflow spine
+- Ralph helps grind through one bounded packet
+- Agentic Governance keeps the whole program under control
+
+That is the distinction.
+
 ## Why This Is Different From “Just Better Planning”
 
 A plan says what should happen.
@@ -315,7 +334,7 @@ It shows:
 
 That example exists to make the adapter relationship explicit rather than theoretical.
 
-Superpowers is also a natural next walkthrough because it maps cleanly to packet execution with strong local discipline.
+Superpowers is also a natural next walkthrough because it maps cleanly to packet execution with strong local discipline, and it is likely the most relatable comparison for people already using structured agent workflows.
 
 ## Verify
 
