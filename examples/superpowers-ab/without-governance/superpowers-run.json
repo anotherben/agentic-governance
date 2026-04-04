@@ -1,0 +1,46 @@
+{
+  "program": "sample-greenfield-app",
+  "mode": "greenfield",
+  "tool": "superpowers",
+  "task": "Build the first-login bootstrap flow.",
+  "startingFocus": [
+    "src/auth/session/bootstrap.ts",
+    "src/auth/session/bootstrap.test.ts"
+  ],
+  "executionDiscipline": [
+    "planned locally",
+    "used TDD inside the slice",
+    "reviewed the implementation"
+  ],
+  "discoveredAdjacentWork": [
+    {
+      "path": "src/notifications/welcomeFlow.ts",
+      "why": "first-login experience wants a welcome event"
+    },
+    {
+      "path": "src/billing/customerBootstrap.ts",
+      "why": "new session activation also wants billing bootstrap"
+    }
+  ],
+  "touchedPaths": [
+    "src/auth/session/bootstrap.ts",
+    "src/auth/session/bootstrap.test.ts",
+    "src/notifications/welcomeFlow.ts"
+  ],
+  "statusClaim": "mostly-done",
+  "localProof": [
+    "auth packet tests passed",
+    "notification hook stub added"
+  ],
+  "resumeSurface": [
+    "transcript summary",
+    "branch diff",
+    "TODO note for billing bootstrap"
+  ],
+  "programQuestionsLeftOpen": [
+    "Was notifications work really in scope or just adjacent?",
+    "Should billing bootstrap be tracked as a separate slice or folded into the same effort?",
+    "Can a fresh agent resume safely without reinterpreting the history?"
+  ],
+  "governanceGap": "Strong execution happened, but no objective map, wave state, packet boundary, blocker registry, or honest closeout surface existed."
+}

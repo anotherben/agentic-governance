@@ -10,10 +10,26 @@ const protocolPath = path.join(root, 'docs', 'PROTOCOL.md');
 const readmePath = path.join(root, 'README.md');
 const packetTemplatePath = path.join(root, 'templates', 'packet.template.json');
 const exampleWalkthroughPath = path.join(root, 'docs', 'examples', 'compound-engineering-walkthrough.md');
+const superpowersAbPath = path.join(root, 'docs', 'examples', 'superpowers-ab-test.md');
 const examplePacketPath = path.join(
   root,
   'examples',
   'compound-engineering',
+  'packets',
+  'pkt-auth-session-bootstrap.json'
+);
+const superpowersWithoutGovernancePath = path.join(
+  root,
+  'examples',
+  'superpowers-ab',
+  'without-governance',
+  'superpowers-run.json'
+);
+const superpowersGovernedPacketPath = path.join(
+  root,
+  'examples',
+  'superpowers-ab',
+  'with-governance',
   'packets',
   'pkt-auth-session-bootstrap.json'
 );
@@ -35,6 +51,7 @@ test('repo wiring exists at the root', () => {
   assert.match(readme, /Compound Engineering/i);
   assert.match(readme, /GSD/i);
   assert.match(readme, /Superpowers/i);
+  assert.match(readme, /Superpowers A\/B Test/i);
 
   const comparison = fs.readFileSync(comparisonPath, 'utf8');
   assert.match(comparison, /Ralph/i);
@@ -48,6 +65,12 @@ test('repo wiring exists at the root', () => {
   assert.match(walkthrough, /Compound Engineering Walkthrough/);
   assert.match(walkthrough, /Agentic Governance owns the objective map/);
   assert.match(walkthrough, /node scripts\/render-packet-brief\.cjs/);
+
+  const abDoc = fs.readFileSync(superpowersAbPath, 'utf8');
+  assert.match(abDoc, /Superpowers A\/B Test/);
+  assert.match(abDoc, /Superpowers by itself/);
+  assert.match(abDoc, /Superpowers under Agentic Governance/);
+  assert.match(abDoc, /The tool did not change/);
 });
 
 test('governance templates validate cleanly', () => {
@@ -91,4 +114,20 @@ test('example governance bundle is concrete and consistent', () => {
   assert.equal(packet.packetId, 'pkt-auth-session-bootstrap');
   assert.match(brief, /Allowed adapters: compound-engineering, superpowers/);
   assert.match(brief, /Owned paths: src\/auth\/session\/bootstrap\.ts, src\/auth\/session\/bootstrap\.test\.ts/);
+});
+
+test('superpowers A/B example makes governance difference concrete', () => {
+  const unguided = JSON.parse(fs.readFileSync(superpowersWithoutGovernancePath, 'utf8'));
+  const governedPacket = readPacket(superpowersGovernedPacketPath);
+  const governedBrief = renderPacketBrief(governedPacket);
+
+  assert.equal(unguided.tool, 'superpowers');
+  assert.equal(unguided.statusClaim, 'mostly-done');
+  assert.match(unguided.governanceGap, /no objective map, wave state, packet boundary/i);
+  assert.deepEqual(unguided.touchedPaths.includes('src/notifications/welcomeFlow.ts'), true);
+
+  assert.equal(governedPacket.status, 'needs-split');
+  assert.deepEqual(governedPacket.allowedAdapters, ['superpowers']);
+  assert.match(governedBrief, /Allowed adapters: superpowers/);
+  assert.match(governedBrief, /If scope leaks: needs-split/);
 });

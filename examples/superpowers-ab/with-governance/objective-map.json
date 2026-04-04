@@ -1,0 +1,31 @@
+{
+  "program": "sample-greenfield-app",
+  "mode": "greenfield",
+  "lastRefreshedAt": "2026-04-04T02:00:00.000Z",
+  "source": {
+    "kind": "example-note",
+    "location": "docs/examples/superpowers-ab-test.md"
+  },
+  "objectives": [
+    {
+      "objectiveId": "obj-login-001",
+      "title": "Ship first-login bootstrap as governed packets",
+      "status": "in-progress"
+    }
+  ],
+  "eligiblePackets": [
+    "pkt-auth-session-bootstrap"
+  ],
+  "invariants": [
+    "Only one login-bootstrap packet may be active in the wave.",
+    "Notification and billing work must not be silently absorbed into the auth packet."
+  ],
+  "adapterHints": {
+    "superpowers": {
+      "why": "Strong local planning, TDD, review, and verification inside a bounded packet."
+    },
+    "compoundEngineering": {},
+    "gsd": {},
+    "ralph": {}
+  }
+}

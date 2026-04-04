@@ -1,0 +1,62 @@
+{
+  "packetId": "pkt-auth-session-bootstrap",
+  "objectiveId": "obj-login-001",
+  "title": "Build auth session bootstrap",
+  "ownedSurface": {
+    "kind": "path",
+    "paths": [
+      "src/auth/session/bootstrap.ts",
+      "src/auth/session/bootstrap.test.ts"
+    ],
+    "entities": [
+      "auth-session-bootstrap"
+    ]
+  },
+  "forbiddenSurface": [
+    "src/notifications",
+    "src/billing"
+  ],
+  "prerequisites": [
+    "wave-login-bootstrap-001 must be active",
+    "login bootstrap packet selection is current"
+  ],
+  "allowedAdapters": [
+    "superpowers"
+  ],
+  "status": "needs-split",
+  "requiredEvidence": [
+    "fresh auth packet test evidence",
+    "scope spill recorded into blockers",
+    "evidence log updated"
+  ],
+  "splitPolicy": "needs-split",
+  "blockPolicy": "blocked",
+  "history": [
+    {
+      "timestamp": "2026-04-04T02:05:00.000Z",
+      "kind": "opened",
+      "details": {
+        "waveId": "wave-login-bootstrap-001"
+      }
+    },
+    {
+      "timestamp": "2026-04-04T02:16:00.000Z",
+      "kind": "executed",
+      "details": {
+        "adapter": "superpowers",
+        "result": "auth bootstrap completed inside owned surface"
+      }
+    },
+    {
+      "timestamp": "2026-04-04T02:19:00.000Z",
+      "kind": "scope-spill-detected",
+      "details": {
+        "adjacentPaths": [
+          "src/notifications/welcomeFlow.ts",
+          "src/billing/customerBootstrap.ts"
+        ],
+        "resolution": "needs-split"
+      }
+    }
+  ]
+}

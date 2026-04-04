@@ -1,0 +1,35 @@
+{
+  "program": "sample-greenfield-app",
+  "entries": [
+    {
+      "id": "evt-101",
+      "timestamp": "2026-04-04T02:05:00.000Z",
+      "kind": "wave-opened",
+      "subject": "wave-login-bootstrap-001",
+      "details": {
+        "selectedPackets": [
+          "pkt-auth-session-bootstrap"
+        ]
+      }
+    },
+    {
+      "id": "evt-102",
+      "timestamp": "2026-04-04T02:16:00.000Z",
+      "kind": "packet-executed",
+      "subject": "pkt-auth-session-bootstrap",
+      "details": {
+        "adapter": "superpowers",
+        "status": "completed-within-owned-surface"
+      }
+    },
+    {
+      "id": "evt-103",
+      "timestamp": "2026-04-04T02:19:00.000Z",
+      "kind": "packet-needs-split",
+      "subject": "pkt-auth-session-bootstrap",
+      "details": {
+        "reason": "adjacent notification and billing work discovered"
+      }
+    }
+  ]
+}

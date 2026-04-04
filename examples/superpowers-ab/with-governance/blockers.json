@@ -1,0 +1,17 @@
+{
+  "program": "sample-greenfield-app",
+  "blockers": [
+    {
+      "blockerId": "blk-001",
+      "packetId": "pkt-auth-session-bootstrap",
+      "type": "scope-spill",
+      "status": "open",
+      "details": {
+        "requiredFollowOnPackets": [
+          "pkt-welcome-notification-hook",
+          "pkt-billing-customer-bootstrap"
+        ]
+      }
+    }
+  ]
+}

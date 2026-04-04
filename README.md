@@ -243,6 +243,19 @@ Superpowers helps execute the packet well.
 
 Agentic Governance helps keep the whole program under control.
 
+If you want the clearest proof of that difference, read the A/B example:
+
+- [docs/examples/superpowers-ab-test.md](docs/examples/superpowers-ab-test.md)
+
+It compares the same kind of work done:
+
+- with Superpowers alone
+- with Superpowers under Agentic Governance
+
+The result is not “better coding” versus “worse coding.”
+
+The result is “strong local execution with ambiguous program state” versus “strong local execution with governed state transitions.”
+
 ### Compound Engineering
 
 Compound Engineering is also a strong fit because it already has a good workflow spine:
@@ -289,6 +302,27 @@ The short version is:
 
 That is the distinction.
 
+## Superpowers A/B Test
+
+The most concrete way to understand the project is to hold the executor constant and change only the governance layer.
+
+That is what the Superpowers A/B example does:
+
+- [docs/examples/superpowers-ab-test.md](docs/examples/superpowers-ab-test.md)
+
+It uses the same style of work in two modes:
+
+- `A`: Superpowers alone
+- `B`: Superpowers under Agentic Governance
+
+What the A/B test shows is:
+
+- Superpowers by itself can still produce strong local work
+- adjacent discovery can still blur into mixed program state
+- governance turns that ambiguity into packet history, blockers, and an honest stop
+
+That is the whole thesis of the project in one example.
+
 ## Why This Is Different From “Just Better Planning”
 
 A plan says what should happen.
@@ -311,13 +345,14 @@ That is why this is a governance layer and not merely another planning conventio
 - [docs/PROTOCOL.md](docs/PROTOCOL.md): artifact contract and adapter rules
 - [docs/COMPARISON.md](docs/COMPARISON.md): positioning against existing workflow systems
 - [docs/examples/compound-engineering-walkthrough.md](docs/examples/compound-engineering-walkthrough.md): first concrete adapter walkthrough
+- [docs/examples/superpowers-ab-test.md](docs/examples/superpowers-ab-test.md): same tool, with and without governance
 - [skills/](skills): portable governance and adapter skills
 - [examples/](examples): concrete example governance bundles
 - [templates/](templates): starter artifact shapes
 - [scripts/](scripts): validator and packet-brief helper
 - [tests/](tests): lightweight repo-level proof that the system is wired coherently
 
-## First Concrete Example
+## Concrete Examples
 
 The first real walkthrough uses Compound Engineering:
 
@@ -334,7 +369,11 @@ It shows:
 
 That example exists to make the adapter relationship explicit rather than theoretical.
 
-Superpowers is also a natural next walkthrough because it maps cleanly to packet execution with strong local discipline, and it is likely the most relatable comparison for people already using structured agent workflows.
+There is also a direct A/B proof for Superpowers:
+
+- [docs/examples/superpowers-ab-test.md](docs/examples/superpowers-ab-test.md)
+
+That example exists to show the same execution style with and without governance, so the value of the governance layer is visible in the artifacts rather than just argued in prose.
 
 ## Verify
 
