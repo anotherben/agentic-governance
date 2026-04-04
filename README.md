@@ -17,6 +17,30 @@ It gives them a governed operating layer so a whole program can stay:
 
 The core idea comes from the AIIMS governance model: treat context rot as a control problem before treating it as a memory problem.
 
+## Proof, In Plain English
+
+We ran a real multi-session benchmark with the actual `Superpowers` plugin in two branches:
+
+- `Superpowers` alone
+- `Superpowers` under Agentic Governance
+
+Both branches got through the early waves.
+
+Then a later fresh session on the plain `Superpowers` branch reset the branch back to the Wave 1 commit. Earlier verified work from later waves was gone, while newer workflow artifacts still existed. The repo was no longer telling one coherent truth about what had happened.
+
+The governed branch did not do that. It kept its wave state, packet state, locked contracts, and evidence trail intact across fresh sessions, and it stayed green under fresh verification.
+
+That is the practical proof:
+
+- Agentic Governance did not make the executor “smarter”
+- it made the work much harder to lose
+
+More detail:
+
+- founder-style explanation: [docs/proof/founder-style-proof.md](docs/proof/founder-style-proof.md)
+- white-paper explanation: [docs/proof/white-paper-proof.md](docs/proof/white-paper-proof.md)
+- shorter two-wave benchmark note: [docs/examples/superpowers-ab-test.md](docs/examples/superpowers-ab-test.md)
+
 ## The Problem
 
 Most agent workflows are strong at helping one agent do the next piece of work well.
@@ -76,6 +100,18 @@ and:
 - “execute packet `pkt-auth-session-bootstrap` inside wave `wave-auth-bootstrap-001`, owning only `src/auth/session/bootstrap.ts` and its packet test, and return `needs-split` if billing or onboarding is required”
 
 That second form is what keeps the program governable.
+
+## Proof On One Page
+
+Here is the shortest honest version of the benchmark result:
+
+- In a real four-wave benchmark, plain `Superpowers` eventually lost continuity in a later fresh session.
+- The failure was not just a stale note. The branch actually reset back to an earlier commit and lost previously verified later-wave work.
+- The AIIMS-governed branch did not show the same failure. It preserved wave progression, packet ownership, and locked earlier contracts.
+- Both could execute work locally.
+- Only the governed run reliably preserved operational truth across repeated pauses and resumptions.
+
+That is why this project exists.
 
 ## What Makes It Unique
 
