@@ -1,0 +1,14 @@
+{
+  "program": "sample-greenfield-app",
+  "waveId": "wave-auth-bootstrap-001",
+  "status": "awaiting-review",
+  "maxPackets": 1,
+  "selectedPackets": [
+    "pkt-auth-session-bootstrap"
+  ],
+  "activeAdapter": "compound-engineering",
+  "humanReviewRequired": true,
+  "startedAt": "2026-04-04T00:05:00.000Z",
+  "closedAt": null
+}
+

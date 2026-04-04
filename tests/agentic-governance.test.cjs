@@ -9,6 +9,14 @@ const comparisonPath = path.join(root, 'docs', 'COMPARISON.md');
 const protocolPath = path.join(root, 'docs', 'PROTOCOL.md');
 const readmePath = path.join(root, 'README.md');
 const packetTemplatePath = path.join(root, 'templates', 'packet.template.json');
+const exampleWalkthroughPath = path.join(root, 'docs', 'examples', 'compound-engineering-walkthrough.md');
+const examplePacketPath = path.join(
+  root,
+  'examples',
+  'compound-engineering',
+  'packets',
+  'pkt-auth-session-bootstrap.json'
+);
 const validatorPath = path.join(root, 'scripts', 'validate-governance.cjs');
 const briefPath = path.join(root, 'scripts', 'render-packet-brief.cjs');
 
@@ -35,6 +43,11 @@ test('repo wiring exists at the root', () => {
   const protocol = fs.readFileSync(protocolPath, 'utf8');
   assert.match(protocol, /objective-map\.json/);
   assert.match(protocol, /AIIMS governance model/i);
+
+  const walkthrough = fs.readFileSync(exampleWalkthroughPath, 'utf8');
+  assert.match(walkthrough, /Compound Engineering Walkthrough/);
+  assert.match(walkthrough, /Agentic Governance owns the objective map/);
+  assert.match(walkthrough, /node scripts\/render-packet-brief\.cjs/);
 });
 
 test('governance templates validate cleanly', () => {
@@ -71,3 +84,11 @@ test('skill family is present and rebranded', () => {
   }
 });
 
+test('example governance bundle is concrete and consistent', () => {
+  const packet = readPacket(examplePacketPath);
+  const brief = renderPacketBrief(packet);
+
+  assert.equal(packet.packetId, 'pkt-auth-session-bootstrap');
+  assert.match(brief, /Allowed adapters: compound-engineering, superpowers/);
+  assert.match(brief, /Owned paths: src\/auth\/session\/bootstrap\.ts, src\/auth\/session\/bootstrap\.test\.ts/);
+});

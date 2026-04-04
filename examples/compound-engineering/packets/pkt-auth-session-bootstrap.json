@@ -1,0 +1,61 @@
+{
+  "packetId": "pkt-auth-session-bootstrap",
+  "objectiveId": "obj-auth-001",
+  "title": "Build auth session bootstrap",
+  "ownedSurface": {
+    "kind": "path",
+    "paths": [
+      "src/auth/session/bootstrap.ts",
+      "src/auth/session/bootstrap.test.ts"
+    ],
+    "entities": [
+      "auth-session-bootstrap"
+    ]
+  },
+  "forbiddenSurface": [
+    "src/billing",
+    "src/admin",
+    "src/notifications"
+  ],
+  "prerequisites": [
+    "wave-auth-bootstrap-001 must be active",
+    "auth-session-bootstrap design is approved"
+  ],
+  "allowedAdapters": [
+    "compound-engineering",
+    "superpowers"
+  ],
+  "status": "verified",
+  "requiredEvidence": [
+    "fresh packet test evidence",
+    "packet history updated",
+    "evidence log updated"
+  ],
+  "splitPolicy": "needs-split",
+  "blockPolicy": "blocked",
+  "history": [
+    {
+      "timestamp": "2026-04-04T00:05:00.000Z",
+      "kind": "opened",
+      "details": {
+        "waveId": "wave-auth-bootstrap-001"
+      }
+    },
+    {
+      "timestamp": "2026-04-04T00:18:00.000Z",
+      "kind": "executed",
+      "details": {
+        "adapter": "compound-engineering",
+        "result": "completed within packet boundary"
+      }
+    },
+    {
+      "timestamp": "2026-04-04T00:25:00.000Z",
+      "kind": "verified",
+      "details": {
+        "evidenceRef": "evt-003"
+      }
+    }
+  ]
+}
+

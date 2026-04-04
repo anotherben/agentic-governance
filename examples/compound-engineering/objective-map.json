@@ -1,0 +1,32 @@
+{
+  "program": "sample-greenfield-app",
+  "mode": "greenfield",
+  "lastRefreshedAt": "2026-04-04T00:00:00.000Z",
+  "source": {
+    "kind": "design-note",
+    "location": "docs/examples/compound-engineering-walkthrough.md"
+  },
+  "objectives": [
+    {
+      "objectiveId": "obj-auth-001",
+      "title": "Build auth session bootstrap",
+      "status": "in-progress"
+    }
+  ],
+  "eligiblePackets": [
+    "pkt-auth-session-bootstrap"
+  ],
+  "invariants": [
+    "Auth session bootstrap stays isolated from billing and admin surfaces.",
+    "Only one wave may be active at a time."
+  ],
+  "adapterHints": {
+    "compoundEngineering": {
+      "why": "Useful for brainstorm-plan-work-review inside a bounded slice."
+    },
+    "gsd": {},
+    "superpowers": {},
+    "ralph": {}
+  }
+}
+

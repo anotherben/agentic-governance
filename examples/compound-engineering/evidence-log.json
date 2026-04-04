@@ -1,0 +1,36 @@
+{
+  "program": "sample-greenfield-app",
+  "entries": [
+    {
+      "id": "evt-001",
+      "timestamp": "2026-04-04T00:05:00.000Z",
+      "kind": "wave-opened",
+      "subject": "wave-auth-bootstrap-001",
+      "details": {
+        "selectedPackets": [
+          "pkt-auth-session-bootstrap"
+        ]
+      }
+    },
+    {
+      "id": "evt-002",
+      "timestamp": "2026-04-04T00:18:00.000Z",
+      "kind": "packet-executed",
+      "subject": "pkt-auth-session-bootstrap",
+      "details": {
+        "adapter": "compound-engineering",
+        "status": "completed-within-boundary"
+      }
+    },
+    {
+      "id": "evt-003",
+      "timestamp": "2026-04-04T00:25:00.000Z",
+      "kind": "packet-verified",
+      "subject": "pkt-auth-session-bootstrap",
+      "details": {
+        "verification": "packet tests passed"
+      }
+    }
+  ]
+}
+

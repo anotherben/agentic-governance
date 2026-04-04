@@ -48,7 +48,9 @@ These artifacts are the source of truth. Adapters can execute work, but they do 
 
 - [docs/PROTOCOL.md](docs/PROTOCOL.md)
 - [docs/COMPARISON.md](docs/COMPARISON.md)
+- [docs/examples/compound-engineering-walkthrough.md](docs/examples/compound-engineering-walkthrough.md)
 - [skills/](skills)
+- [examples/](examples)
 - [templates/](templates)
 - [scripts/](scripts)
 - [tests/](tests)
@@ -72,3 +74,13 @@ Bad claim:
 
 That would be false. Its value is governance, not replacement.
 
+## First Example
+
+Start with the first real adapter walkthrough at [docs/examples/compound-engineering-walkthrough.md](docs/examples/compound-engineering-walkthrough.md).
+
+It shows:
+
+- a concrete governed packet
+- the example governance artifacts
+- how Compound Engineering fits as the packet executor
+- what must be written back into evidence and wave state
