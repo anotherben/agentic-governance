@@ -2,28 +2,102 @@
 
 Governance layer for existing agent workflows and execution tools.
 
-Agentic Governance is designed to sit above the execution systems people already like. It does not try to replace `Compound Engineering`, `GSD`, `Superpowers`, or `Ralph`. It gives them a governed operating layer so long-running work can stay bounded, resumable, and evidence-backed across sessions and fresh agents.
+Agentic Governance is for work that is too big, too stateful, or too long-running to trust to transcript momentum alone.
+
+It does not try to replace `Superpowers`, `Compound Engineering`, `GSD`, or `Ralph`.
+
+It sits above them.
+
+It gives them a governed operating layer so a whole program can stay:
+
+- bounded
+- resumable
+- evidence-backed
+- honest about what is done and what is not
 
 The core idea comes from the AIIMS governance model: treat context rot as a control problem before treating it as a memory problem.
 
-## What It Solves
+## The Problem
 
-Most agent workflows are good at:
+Most agent workflows are strong at helping one agent do the next piece of work well.
 
-- brainstorming
-- planning
-- building
-- reviewing one bounded slice
+They are usually much weaker at helping a whole messy program stay under control across:
 
-They are weaker at:
+- multiple sessions
+- multiple agents
+- changing priorities
+- blockers and retries
+- partial progress
+- stop and resume boundaries
 
-- keeping a multi-wave program under control
-- resuming from durable artifacts instead of transcript memory
-- preventing packet scope from widening silently
-- tracking blockers as durable operational state
-- failing closed when evidence is incomplete
+This is where context rot shows up.
 
-Agentic Governance adds those controls.
+Context rot is not just “the model forgot a detail.”
+
+In practice it looks more like:
+
+- scope slowly widening without anyone deciding to widen it
+- one task blending into adjacent tasks
+- a later session continuing from a stale narrative instead of fresh truth
+- blockers being re-explained differently every time
+- “done” meaning “someone thinks it’s done” instead of “the artifacts say it is done”
+
+Bigger context windows, better summaries, and retrieval all help.
+
+But they still often leave one bad assumption in place:
+
+that successful continuation depends on one actor carrying too much operational truth in memory.
+
+Agentic Governance changes that assumption.
+
+## The Core Idea: Mapping Over Memory
+
+The system is built on one simple thesis:
+
+> long-running agent work becomes more stable when continuation depends on reading the map, not remembering the whole story
+
+That is why the project is centered on mapping.
+
+The map is not just a summary document. It is a durable set of artifacts that define:
+
+- what the program is trying to achieve
+- what is currently eligible to work on
+- what exact slice is owned right now
+- what is blocked
+- what evidence exists
+- what can close honestly
+
+This is the difference between:
+
+- “keep working on auth”
+
+and:
+
+- “execute packet `pkt-auth-session-bootstrap` inside wave `wave-auth-bootstrap-001`, owning only `src/auth/session/bootstrap.ts` and its packet test, and return `needs-split` if billing or onboarding is required”
+
+That second form is what keeps the program governable.
+
+## What Makes It Unique
+
+Agentic Governance is not just another planning system.
+
+It is also not just another contract system, task runner, or review checklist.
+
+The interesting part is the combination:
+
+- objective mapping
+- packetized work addresses
+- bounded waves
+- typed blockers
+- append-only evidence
+- fail-closed closeout
+- adapter-based execution under other tools
+
+Plenty of systems help produce better work.
+
+This system is specifically about preventing a whole long-running program from drifting into ambiguity.
+
+That is why it is best understood as a governance layer.
 
 ## How It Works
 
@@ -35,25 +109,213 @@ The portable core uses five governance artifacts:
 - `evidence-log.json`
 - `blockers.json`
 
-These artifacts are the source of truth. Adapters can execute work, but they do not own program truth.
+These artifacts are not decoration. They are the source of truth.
 
-## Included Adapters
+### 1. Objective Map
 
-- Compound Engineering
-- GSD
-- Superpowers
-- Ralph as a bounded packet runner
+`objective-map.json` defines current program truth:
 
-## Repo Layout
+- what the program is
+- whether the mode is remediation or greenfield
+- what objectives exist
+- what invariants must hold
+- which packets are eligible next
+- which adapters are allowed
 
-- [docs/PROTOCOL.md](docs/PROTOCOL.md)
-- [docs/COMPARISON.md](docs/COMPARISON.md)
+This is how the system avoids opening work from chat momentum alone.
+
+### 2. Waves
+
+`wave-state.json` is the bounded operational container.
+
+A wave says:
+
+- what batch is active
+- how many packets may be open
+- which adapter is being used
+- whether human review is required before continuation
+
+Only one wave may be active at a time.
+
+That single rule does a lot of hidden work. It prevents infinite sprawl and forces intentional review boundaries.
+
+### 3. Packets
+
+Packets are the core primitive.
+
+A packet is not just a task.
+
+A packet is a governed work address with:
+
+- exact owned surface
+- forbidden adjacent surface
+- prerequisites
+- allowed adapters
+- required evidence
+- canonical statuses
+- explicit split/block behavior
+
+This is where the mapping idea really matters.
+
+If a normal task says:
+
+- “work on auth”
+
+a packet says:
+
+- “own only this exact slice, with this exact evidence, and stop if the boundary is no longer true”
+
+That is the difference between decomposition and governance.
+
+### 4. Evidence
+
+`evidence-log.json` is append-only.
+
+It records:
+
+- wave opens
+- packet transitions
+- execution results
+- verification results
+- closeout attempts
+
+That makes it possible to resume from artifacts instead of asking a later agent to reconstruct what happened from memory.
+
+### 5. Blockers
+
+`blockers.json` turns failure into routing state instead of narrative confusion.
+
+Examples:
+
+- dependency
+- scope-spill
+- verification-gap
+- human-decision
+- environment
+
+This matters because a typed blocker can be resumed and reasoned about later without retelling the whole history.
+
+## Why Packets Matter So Much
+
+If there is one concept to understand in this repo, it is the packet.
+
+Packets are the answer to a subtle but common failure mode:
+
+an agent starts with one task, discovers related work nearby, and keeps going because the adjacent work feels “basically part of the same thing.”
+
+That is exactly how scope rot starts.
+
+A packet exists to make that failure mode visible and governable.
+
+When packet boundaries stop being true, the correct answer is not:
+
+- “keep going while I’m here”
+
+The correct answer is:
+
+- `needs-split`, or
+- `blocked`
+
+That single discipline is a huge part of why the system stays stable.
+
+## How It Relates To Existing Tools
+
+Agentic Governance is designed to work with tools people already like.
+
+### Superpowers
+
+Superpowers is a natural fit because it gives strong local stage discipline:
+
+- planning
+- TDD
+- review
+- verification
+
+Agentic Governance adds the layer above that:
+
+- what packet opens
+- what the packet owns
+- what the packet may not touch
+- when the wave stops
+- what evidence closes the packet honestly
+
+Superpowers helps execute the packet well.
+
+Agentic Governance helps keep the whole program under control.
+
+### Compound Engineering
+
+Compound Engineering is also a strong fit because it already has a good workflow spine:
+
+- brainstorm
+- plan
+- work
+- review
+- compound
+
+That makes it a strong packet executor.
+
+The relationship is:
+
+- Agentic Governance chooses the packet
+- Agentic Governance defines the boundary
+- Compound Engineering executes inside the boundary
+- Agentic Governance records the result
+
+### Ralph
+
+Ralph is useful as a bounded packet runner.
+
+It becomes risky when the loop itself starts acting like the owner of scope.
+
+That is why this project treats Ralph as a packet executor, not as a governance system.
+
+## Why This Is Different From “Just Better Planning”
+
+A plan says what should happen.
+
+A contract says what one bounded implementation should do.
+
+Agentic Governance answers the program-level questions those systems usually leave open:
+
+- what is active right now
+- what is eligible next
+- what is blocked
+- what must split
+- what can close
+- what can resume safely later
+
+That is why this is a governance layer and not merely another planning convention.
+
+## Repository Layout
+
+- [docs/PROTOCOL.md](docs/PROTOCOL.md): artifact contract and adapter rules
+- [docs/COMPARISON.md](docs/COMPARISON.md): positioning against existing workflow systems
+- [docs/examples/compound-engineering-walkthrough.md](docs/examples/compound-engineering-walkthrough.md): first concrete adapter walkthrough
+- [skills/](skills): portable governance and adapter skills
+- [examples/](examples): concrete example governance bundles
+- [templates/](templates): starter artifact shapes
+- [scripts/](scripts): validator and packet-brief helper
+- [tests/](tests): lightweight repo-level proof that the system is wired coherently
+
+## First Concrete Example
+
+The first real walkthrough uses Compound Engineering:
+
 - [docs/examples/compound-engineering-walkthrough.md](docs/examples/compound-engineering-walkthrough.md)
-- [skills/](skills)
-- [examples/](examples)
-- [templates/](templates)
-- [scripts/](scripts)
-- [tests/](tests)
+
+It shows:
+
+- a concrete objective map
+- a real wave
+- a real packet
+- a real evidence log
+- how Compound Engineering fits as the packet executor
+- what must be written back into governance state afterward
+
+That example exists to make the adapter relationship explicit rather than theoretical.
+
+Superpowers is also a natural next walkthrough because it maps cleanly to packet execution with strong local discipline.
 
 ## Verify
 
@@ -62,7 +324,7 @@ npm run governance:validate
 npm test
 ```
 
-## Positioning
+## Honest Positioning
 
 Good claim:
 
@@ -70,17 +332,10 @@ Good claim:
 
 Bad claim:
 
-> Agentic Governance replaces all workflow tools.
+> Agentic Governance replaces all workflow tools or makes governance automatic.
 
-That would be false. Its value is governance, not replacement.
+That would be false.
 
-## First Example
+The value here is not replacement.
 
-Start with the first real adapter walkthrough at [docs/examples/compound-engineering-walkthrough.md](docs/examples/compound-engineering-walkthrough.md).
-
-It shows:
-
-- a concrete governed packet
-- the example governance artifacts
-- how Compound Engineering fits as the packet executor
-- what must be written back into evidence and wave state
+The value is governed continuity.
