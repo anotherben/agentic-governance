@@ -5,6 +5,7 @@
   "description": "Governance layer for existing agent workflows and execution tools.",
   "scripts": {
     "governance:validate": "node scripts/validate-governance.cjs",
+    "superpowers:scaffold": "node scripts/scaffold-superpowers-kit.cjs",
     "test": "node tests/agentic-governance.test.cjs"
   },
   "engines": {
@@ -12,4 +13,3 @@
   },
   "license": "MIT"
 }
-

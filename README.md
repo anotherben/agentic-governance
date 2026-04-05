@@ -218,13 +218,36 @@ Packets make that failure mode visible and governable. When packet boundaries st
 
 - [docs/PROTOCOL.md](docs/PROTOCOL.md): artifact contract and adapter rules
 - [docs/COMPARISON.md](docs/COMPARISON.md): positioning against existing workflow systems
+- [docs/guides/use-with-superpowers.md](docs/guides/use-with-superpowers.md): practical setup guide for using this with Superpowers
 - [docs/examples/compound-engineering-walkthrough.md](docs/examples/compound-engineering-walkthrough.md): concrete adapter walkthrough
 - [docs/examples/superpowers-ab-test.md](docs/examples/superpowers-ab-test.md): same tool, with and without governance
 - [skills/](skills): portable governance and adapter skills
 - [examples/](examples): example governance bundles
+- [starters/superpowers/](starters/superpowers): starter prompt and bundle guidance
 - [templates/](templates): starter artifact shapes
 - [scripts/](scripts): validator and packet-brief helper
 - [tests/](tests): lightweight repo-level checks
+
+## Use this with Superpowers
+
+If you want the shortest practical path, start here:
+
+- [docs/guides/use-with-superpowers.md](docs/guides/use-with-superpowers.md)
+
+And if you want a starter bundle dropped into another repo:
+
+```bash
+npm run superpowers:scaffold -- /path/to/your-target-repo
+```
+
+That creates a `.agentic-governance/` folder with:
+
+- objective map
+- wave state
+- first packet
+- evidence log
+- blockers file
+- Superpowers session prompt
 
 ## Try the repo
 

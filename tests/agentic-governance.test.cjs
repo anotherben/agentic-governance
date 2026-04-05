@@ -2,15 +2,20 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const os = require('node:os');
+const { execFileSync } = require('node:child_process');
 
 const root = path.resolve(__dirname, '..');
 const packageJsonPath = path.join(root, 'package.json');
 const comparisonPath = path.join(root, 'docs', 'COMPARISON.md');
 const protocolPath = path.join(root, 'docs', 'PROTOCOL.md');
 const readmePath = path.join(root, 'README.md');
+const superpowersGuidePath = path.join(root, 'docs', 'guides', 'use-with-superpowers.md');
 const packetTemplatePath = path.join(root, 'templates', 'packet.template.json');
 const exampleWalkthroughPath = path.join(root, 'docs', 'examples', 'compound-engineering-walkthrough.md');
 const superpowersAbPath = path.join(root, 'docs', 'examples', 'superpowers-ab-test.md');
+const superpowersStarterReadmePath = path.join(root, 'starters', 'superpowers', 'README.md');
+const superpowersPromptPath = path.join(root, 'starters', 'superpowers', 'superpowers-session-prompt.md');
 const examplePacketPath = path.join(
   root,
   'examples',
@@ -35,6 +40,7 @@ const superpowersGovernedPacketPath = path.join(
 );
 const validatorPath = path.join(root, 'scripts', 'validate-governance.cjs');
 const briefPath = path.join(root, 'scripts', 'render-packet-brief.cjs');
+const scaffoldPath = path.join(root, 'scripts', 'scaffold-superpowers-kit.cjs');
 
 const { validateGovernanceBundle } = require(validatorPath);
 const { readPacket, renderPacketBrief } = require(briefPath);
@@ -44,14 +50,17 @@ test('repo wiring exists at the root', () => {
   const scripts = packageJson.scripts || {};
 
   assert.equal(scripts['governance:validate'], 'node scripts/validate-governance.cjs');
+  assert.equal(scripts['superpowers:scaffold'], 'node scripts/scaffold-superpowers-kit.cjs');
   assert.equal(scripts['test'], 'node tests/agentic-governance.test.cjs');
 
   const readme = fs.readFileSync(readmePath, 'utf8');
-  assert.match(readme, /Governance layer for existing agent workflows/i);
+  assert.match(readme, /Governance for agent workflows/i);
   assert.match(readme, /Compound Engineering/i);
   assert.match(readme, /GSD/i);
   assert.match(readme, /Superpowers/i);
   assert.match(readme, /Superpowers A\/B Test/i);
+  assert.match(readme, /Use this with Superpowers/i);
+  assert.match(readme, /superpowers:scaffold/);
 
   const comparison = fs.readFileSync(comparisonPath, 'utf8');
   assert.match(comparison, /Ralph/i);
@@ -71,6 +80,16 @@ test('repo wiring exists at the root', () => {
   assert.match(abDoc, /Superpowers by itself/);
   assert.match(abDoc, /Superpowers under Agentic Governance/);
   assert.match(abDoc, /The tool did not change/);
+
+  const guide = fs.readFileSync(superpowersGuidePath, 'utf8');
+  assert.match(guide, /How To Use Agentic Governance With Superpowers/);
+  assert.match(guide, /npm run superpowers:scaffold/);
+
+  const starterReadme = fs.readFileSync(superpowersStarterReadmePath, 'utf8');
+  assert.match(starterReadme, /Superpowers Starter Bundle/);
+
+  const starterPrompt = fs.readFileSync(superpowersPromptPath, 'utf8');
+  assert.match(starterPrompt, /You are executing under Agentic Governance/);
 });
 
 test('governance templates validate cleanly', () => {
@@ -130,4 +149,31 @@ test('superpowers A/B example makes governance difference concrete', () => {
   assert.deepEqual(governedPacket.allowedAdapters, ['superpowers']);
   assert.match(governedBrief, /Allowed adapters: superpowers/);
   assert.match(governedBrief, /If scope leaks: needs-split/);
+});
+
+test('superpowers scaffold creates a usable governed starter bundle', () => {
+  const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'agentic-governance-'));
+
+  execFileSync('node', [scaffoldPath, tempRoot], {
+    cwd: root,
+    stdio: 'pipe'
+  });
+
+  const governanceDir = path.join(tempRoot, '.agentic-governance');
+  const packetPath = path.join(governanceDir, 'packets', 'pkt-001.json');
+  const waveStatePath = path.join(governanceDir, 'wave-state.json');
+  const promptPath = path.join(governanceDir, 'superpowers-session-prompt.md');
+
+  assert.equal(fs.existsSync(governanceDir), true);
+  assert.equal(fs.existsSync(packetPath), true);
+  assert.equal(fs.existsSync(waveStatePath), true);
+  assert.equal(fs.existsSync(promptPath), true);
+
+  const packet = JSON.parse(fs.readFileSync(packetPath, 'utf8'));
+  const waveState = JSON.parse(fs.readFileSync(waveStatePath, 'utf8'));
+  const prompt = fs.readFileSync(promptPath, 'utf8');
+
+  assert.deepEqual(packet.allowedAdapters, ['superpowers']);
+  assert.equal(waveState.activeAdapter, 'superpowers');
+  assert.match(prompt, /do not widen the packet scope silently/i);
 });
