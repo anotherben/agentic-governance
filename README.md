@@ -111,11 +111,11 @@ Short version:
 - Compound Engineering gives a strong workflow spine.
 - Agentic Governance helps the whole program not lose the plot.
 
-## FAQ: Is AIIMS already baked into helpdesk enterprise skills?
+## FAQ: Is governance automatically baked into execution pipelines?
 
 No, not yet.
 
-In helpdesk today, the `enterprise` skills are still mainly a delivery pipeline.
+In most setups today, delivery skills are still mainly execution pipelines.
 
 They help with the next piece of work:
 
@@ -131,14 +131,14 @@ It is governance over execution tools, not a replacement for them.
 
 In practical terms:
 
-- enterprise helps you do the next piece of work well
+- a delivery pipeline helps you do the next piece of work well
 - AIIMS helps a whole program not lose the plot across sessions
 
 Also important:
 
-- there are effectively no AIIMS mentions baked into the helpdesk enterprise skill family today
-- helpdesk has separate repo-local AIIMS skills and separate AIIMS runtime commands
-- Agentic Governance is the portable public framing of that AIIMS governance model
+- governance is usually a separate layer from execution
+- most teams already have tools for planning, building, reviewing, and verifying
+- Agentic Governance is the portable public framing of the AIIMS governance model
 
 If you want the simplest human explanation, start here:
 

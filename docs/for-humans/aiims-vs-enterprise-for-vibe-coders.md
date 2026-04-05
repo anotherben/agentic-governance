@@ -1,8 +1,8 @@
-# Do We Have AIIMS Baked Into Enterprise Skills Now?
+# Is AIIMS Automatically Baked Into Enterprise-Style Skills?
 
 Short answer: no, not yet.
 
-If you are using the helpdesk repo today, the `enterprise` skills are still mainly a delivery pipeline.
+In most setups today, enterprise-style skills are still mainly delivery pipelines.
 
 They help an agent do the next piece of work well:
 
@@ -32,15 +32,15 @@ It does not replace them.
 
 It governs them.
 
-## So What Is True In Helpdesk Right Now?
+## So What Is Usually True Right Now?
 
-Today, in helpdesk:
+Today, in most agent setups:
 
-- there are effectively no AIIMS mentions baked into the main `enterprise` skill family
-- there are separate repo-local AIIMS skills
-- there are separate AIIMS runtime commands
+- the execution pipeline and the governance layer are separate
+- there may be strong planning, build, review, and verify skills
+- but whole-program governance still needs its own layer
 
-So if you are asking, "Has enterprise already absorbed AIIMS?", the honest answer is still no.
+So if you are asking, "Has my delivery pipeline already absorbed AIIMS?", the honest answer is usually still no.
 
 They are separate layers today.
 
@@ -138,7 +138,7 @@ We are claiming:
 
 We are not claiming:
 
-- that AIIMS is already baked into helpdesk enterprise skills
+- that AIIMS is already baked into every enterprise-style pipeline
 - that governance replaces execution systems
 - that one good pipeline magically solves long-running program drift by itself
 
