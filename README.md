@@ -1,298 +1,67 @@
 # Agentic Governance
 
-Governance for agent workflows that need to survive real life.
+Portable enterprise skills, MCP context servers, and repo-local overlays for agents
+that need to keep real software work coherent across sessions.
 
-Agentic Governance is a layer that sits above tools like Enterprise, Superpowers, Compound Engineering, GSD, or other execution systems. It is for work that is too big, too stateful, or too long-running to trust to transcript momentum alone.
+Agentic Governance is the missing layer between "the agent can code" and "the
+whole program stays bounded, reviewable, and safe to resume."
 
-If you like vibe coding, this is the missing piece after "the agent can code" and before "the whole program stays coherent."
+It packages two things together:
 
-## Why this exists
+- a governed delivery workflow: `enterprise-*` skills for discover, plan,
+  contract, build, review, forge, verify, harness, PR review, and compound
+  learning
+- the context machinery those skills need: Cortex source retrieval,
+  skills-index policy retrieval, vault/task evidence lookup, tech-stack
+  detection, and generated repo-local overlays
 
-Most agent systems are pretty good at helping with the next slice of work:
+The point is not to replace GSD, Superpowers, Compound Engineering, or any other
+execution system. The point is to give execution systems a durable control plane
+so they stop losing the plot when the work spans branches, agents, PRs, checks,
+and fresh sessions.
 
-- understand the task
-- plan it
-- build it
-- review it
-- verify it
+## What This Repo Gives You
 
-That matters. But long-running work usually fails somewhere else:
+Install this into a repo and it will:
 
-- a later session resumes from the wrong story
-- adjacent tasks blend together
-- scope grows without anyone clearly deciding to grow it
-- blockers get retold instead of tracked
-- "done" means "someone feels done" instead of "the artifacts say done"
+1. read the target repo's tech stack
+2. install the generic enterprise skills into your Codex home
+3. install the MCP server source for code, skill, and vault context
+4. generate repo-local overlays such as `<repo-slug>-enterprise-build`
+5. write portable repo profile and trap artifacts
+6. fail closed when setup, proof, or public-release hygiene is incomplete
 
-That is the problem Agentic Governance is aimed at.
+That means a new machine or fresh repo does not need hand-written local prompt
+glue. It can detect the stack, create the right overlays, and give the agent a
+workflow that knows what proof level the repo needs.
 
-It does not try to replace your favorite executor.
+## Quick Start
 
-It gives the executor a governed operating layer so the work can stay:
-
-- bounded
-- resumable
-- evidence-backed
-- honest about what is done and what is not
-
-## The benchmark proof, fast
-
-This repo exists because of a real multi-session benchmark using the actual `Superpowers` plugin in two branches:
-
-- `Superpowers` alone
-- `Superpowers` under Agentic Governance
-
-Both branches got through the early waves.
-
-Then a later fresh session on the plain `Superpowers` branch reset the branch back to the Wave 1 commit. Earlier verified work from later waves was gone, while newer workflow artifacts still existed. The repo was no longer telling one coherent truth about what had happened.
-
-The governed branch did not do that. It kept its wave state, packet state, locked contracts, and evidence trail intact across fresh sessions, and it stayed green under fresh verification.
-
-That is the claim here, and it is intentionally narrow:
-
-> Agentic Governance did not make the executor smarter; it made the work harder to lose.
-
-More detail:
-
-- Superpowers A/B Test: [docs/examples/superpowers-ab-test.md](docs/examples/superpowers-ab-test.md)
-- [docs/proof/founder-style-proof.md](docs/proof/founder-style-proof.md)
-- [docs/proof/white-paper-proof.md](docs/proof/white-paper-proof.md)
-
-## What Agentic Governance is
-
-The shortest honest version:
-
-> Agentic Governance is a governance layer for existing agent workflows. It keeps long-running work bounded, resumable, and evidence-backed while still letting teams use the execution systems they already trust.
-
-The core idea comes from the AIIMS governance model: treat context rot as a control problem before treating it as a memory problem.
-
-That means continuation should depend less on what one session remembers and more on durable program artifacts that answer questions like:
-
-- what is the program trying to achieve
-- what exact slice is open right now
-- what is blocked
-- what evidence exists
-- what can close honestly
-- what is eligible next
-
-This project calls that "mapping over memory."
-
-## Governance is the missing layer
-
-Enterprise, Superpowers, Compound Engineering, and similar systems are mainly execution systems. They help an agent do the next piece of work well.
-
-Governance is a different job.
-
-Governance answers the questions execution systems often leave open across many sessions:
-
-- what is active right now
-- what is allowed to open next
-- what surface is owned
-- what surface is forbidden
-- what must split instead of sprawl
-- what evidence is required before closeout
-
-That is why this project sits above existing workflows instead of trying to replace them.
-
-## How this is different from Enterprise, Superpowers, and Compound Engineering
-
-Here is the plain-English comparison:
-
-| System | Best at | Where it stops | What Agentic Governance adds |
-|---|---|---|---|
-| Enterprise | Delivery pipeline for the next piece of work | Strong on execution flow, not the same as whole-program governance | Packet boundaries, governed state, evidence-backed continuation |
-| Superpowers | Strong local discipline: planning, TDD, review, verification | Great inside one slice, weaker at preserving operational truth across fresh sessions | Waves, packet ownership, blockers, artifact-based resume |
-| Compound Engineering | Strong brainstorm-plan-work-review rhythm | Good workflow spine, not a full governance layer | Objective map, bounded continuation, governed closeout |
-
-Short version:
-
-- Enterprise helps you do the next piece of work well.
-- Superpowers helps you execute a packet well.
-- Compound Engineering gives a strong workflow spine.
-- Agentic Governance helps the whole program not lose the plot.
-
-## FAQ: Is governance automatically baked into execution pipelines?
-
-No, not yet.
-
-In most setups today, delivery skills are still mainly execution pipelines.
-
-They help with the next piece of work:
-
-- understand the task
-- plan it
-- build it
-- review it
-- verify it
-
-AIIMS is a different layer.
-
-It is governance over execution tools, not a replacement for them.
-
-In practical terms:
-
-- a delivery pipeline helps you do the next piece of work well
-- AIIMS helps a whole program not lose the plot across sessions
-
-Also important:
-
-- governance is usually a separate layer from execution
-- most teams already have tools for planning, building, reviewing, and verifying
-- Agentic Governance is the portable public framing of the AIIMS governance model
-
-If you want the simplest human explanation, start here:
-
-- [docs/for-humans/aiims-vs-enterprise-for-vibe-coders.md](docs/for-humans/aiims-vs-enterprise-for-vibe-coders.md)
-
-## How it works
-
-The portable core uses five governance artifacts:
-
-- `objective-map.json`
-- `wave-state.json`
-- `packets/<packet-id>.json`
-- `evidence-log.json`
-- `blockers.json`
-
-These are not decoration. They are the source of truth.
-
-### Objective map
-
-`objective-map.json` defines current program truth:
-
-- what the program is
-- what objectives exist
-- which invariants must hold
-- which packets are eligible next
-- which adapters are allowed
-
-### Waves
-
-`wave-state.json` is the bounded operational container.
-
-A wave defines the current batch, the active adapter, and the review boundary. Only one wave may be active at a time.
-
-### Packets
-
-Packets are the core primitive.
-
-A packet is not just "a task." It is a governed work address with:
-
-- exact owned surface
-- forbidden adjacent surface
-- prerequisites
-- required evidence
-- explicit split and block behavior
-
-This is how the system turns "keep going while I'm here" into "stop, split, or block when the boundary stops being true."
-
-### Evidence
-
-`evidence-log.json` is append-only.
-
-It records wave opens, packet transitions, execution results, verification results, and closeout attempts so later sessions can resume from artifacts instead of reconstruction.
-
-### Blockers
-
-`blockers.json` turns failure into typed routing state instead of narrative confusion.
-
-Examples include:
-
-- dependency
-- scope-spill
-- verification-gap
-- human-decision
-- environment
-
-## Why packets matter
-
-If there is one concept to understand in this repo, it is the packet.
-
-Packets exist because long-running agent work usually goes wrong in a familiar way: an agent starts with one task, discovers something adjacent, and keeps going because the nearby work feels close enough.
-
-That is how scope rot starts.
-
-Packets make that failure mode visible and governable. When packet boundaries stop being true, the right answer is not "continue." The right answer is `needs-split` or `blocked`.
-
-## Repo guide
-
-- [docs/PROTOCOL.md](docs/PROTOCOL.md): artifact contract and adapter rules
-- [docs/ENTERPRISE_KIT.md](docs/ENTERPRISE_KIT.md): portable enterprise skills, MCP servers, installer, and public-release checks
-- [docs/COMPARISON.md](docs/COMPARISON.md): positioning against existing workflow systems
-- [docs/guides/use-with-superpowers.md](docs/guides/use-with-superpowers.md): practical setup guide for using this with Superpowers
-- [docs/examples/compound-engineering-walkthrough.md](docs/examples/compound-engineering-walkthrough.md): concrete adapter walkthrough
-- [docs/examples/superpowers-ab-test.md](docs/examples/superpowers-ab-test.md): same tool, with and without governance
-- [skills/](skills): portable governance and adapter skills
-- [enterprise-skills/](enterprise-skills): extracted repo-agnostic enterprise delivery skills
-- [mcp-servers/](mcp-servers): portable Cortex, skills-index, and vault-index MCP server source
-- [examples/](examples): example governance bundles
-- [starters/superpowers/](starters/superpowers): starter prompt and bundle guidance
-- [templates/](templates): starter artifact shapes
-- [scripts/](scripts): validator and packet-brief helper
-- [tests/](tests): lightweight repo-level checks
-
-## Portable enterprise kit
-
-This repo now includes the extracted enterprise workflow kit:
-
-- 14 generic `enterprise-*` skills
-- 3 MCP servers: `cortex-engine`, `skills-index`, and `vault-index`
-- a tech-stack detector
-- an installer that copies the kit into a Codex home and generates repo-local overlays
-- a public-release scanner that fails if local identifiers, absolute user paths, or secret-looking values leak into the repo
-
-Install it into another repo:
+From this repo:
 
 ```bash
 npm run enterprise:install -- --target /path/to/your-repo --codex-home ~/.codex
 ```
 
-The installer reads the target repo's stack from files such as `package.json`,
-lockfiles, workflow files, and deployment config, then writes:
+The installer writes target-repo artifacts:
 
-- `.codex/enterprise-state/repo-profile.json`
-- `.codex/enterprise-state/repo-traps.json`
-- `.codex/repo-skills/<repo-slug>-enterprise-*/SKILL.md`
-- `.codex/repo-skills/<repo-slug>-enterprise-manifest.json`
-
-Validate the public kit:
-
-```bash
-npm run enterprise:validate
-npm run enterprise:evals
-npm run mcp:test
-npm run mcp:audit
-npm run public:sanitize
-npm test
+```text
+.codex/enterprise-state/repo-profile.json
+.codex/enterprise-state/repo-traps.json
+.codex/repo-skills/<repo-slug>-enterprise-*/SKILL.md
+.codex/repo-skills/<repo-slug>-enterprise-manifest.json
 ```
 
-The important difference from execution-only systems is that this setup does not
-just teach an agent a workflow. It installs the retrieval, repo profile,
-repo-local overlays, stage gates, proof language, and MCP context layer that let
-the workflow become portable and repeatable across machines.
+It installs reusable local assets:
 
-## Use this with Superpowers
-
-If you want the shortest practical path, start here:
-
-- [docs/guides/use-with-superpowers.md](docs/guides/use-with-superpowers.md)
-
-And if you want a starter bundle dropped into another repo:
-
-```bash
-npm run superpowers:scaffold -- /path/to/your-target-repo
+```text
+~/.codex/skills/enterprise-*
+~/.codex/mcp-servers/cortex-engine
+~/.codex/mcp-servers/skills-index
+~/.codex/mcp-servers/vault-index
 ```
 
-That creates a `.agentic-governance/` folder with:
-
-- objective map
-- wave state
-- first packet
-- evidence log
-- blockers file
-- Superpowers session prompt
-
-## Try the repo
+Then validate the portable enterprise kit:
 
 ```bash
 npm run governance:validate
@@ -304,18 +73,207 @@ npm run public:sanitize
 npm test
 ```
 
-## Honest positioning
+## The New Skills
+
+The extracted enterprise skill family lives in [enterprise-skills/](enterprise-skills):
+
+- `enterprise`: routes the work and refuses unsafe shortcuts
+- `enterprise-discover`: reads the repo and creates portable profile state
+- `enterprise-brainstorm`: turns vague intent into a technical design
+- `enterprise-stack-review`: locks stack decisions with incumbent bias
+- `enterprise-plan`: creates implementation plans with proof and boundary rules
+- `enterprise-contract`: locks postconditions and build packets
+- `enterprise-build`: executes the mechanical build with bounded paths
+- `enterprise-review`: attacks the implementation against the contract
+- `enterprise-pr-review`: closes PR conversations without hiding real bugs
+- `enterprise-forge`: adversarially tries to break the current diff
+- `enterprise-verify`: reruns fresh proof against current code
+- `enterprise-harness`: final readiness gate
+- `enterprise-compound`: records reusable learning
+- `enterprise-debug`: root-cause debugging for broken lanes
+
+Each stage has an eval contract. The validator checks that the skills are not
+just prose sitting in a folder:
+
+```bash
+npm run enterprise:evals
+```
+
+## The MCP Servers
+
+The extracted MCP servers live in [mcp-servers/](mcp-servers):
+
+- `cortex-engine`: AST and symbol-level code intelligence so agents can locate
+  source truth before reading huge files or guessing
+- `skills-index`: token-aware skill, policy, and bootstrap retrieval so agents
+  load the right guidance instead of every prompt in the house
+- `vault-index`: structured vault/task/evidence lookup and coordination state
+  for long-running work
+
+They are included as source packages with package locks, not vendored
+`node_modules`. The repo tests them directly:
+
+```bash
+npm run mcp:test
+npm run mcp:audit
+```
+
+## Tech-Stack Detection And Overlays
+
+The installer uses [scripts/detect-tech-stack.cjs](scripts/detect-tech-stack.cjs)
+to infer a target repo's shape from common files:
+
+- `package.json` and lockfiles
+- `pyproject.toml`, `requirements.txt`, `go.mod`, `Cargo.toml`
+- `.github/workflows/*`
+- `render.yaml`, `vercel.json`, `Dockerfile`
+
+Those facts become repo-local overlay hints:
+
+- what runtime, framework, frontend, database, and test stack is already in use
+- whether live data proof should be mandatory
+- whether headless browser proof should be mandatory
+- which repo-local overlays should wrap the generic `enterprise-*` skills
+
+The generic skills stay publishable. The generated overlays make them local.
+
+## Why We Built This
+
+Most coding agents can help with the next action:
+
+- plan a task
+- write code
+- run tests
+- review a diff
+
+Real projects fail in messier places:
+
+- a fresh session resumes from the wrong story
+- a branch carries stale proof
+- review comments get resolved without being fixed
+- a "small" change quietly widens into adjacent ownership
+- the agent remembers confidence but not evidence
+- the repo has no durable record of what is allowed, blocked, verified, or
+  safe to merge
+
+Agentic Governance treats that as a control problem, not a vibes problem.
+
+The core idea is simple: important work should resume from artifacts, not from
+transcript momentum. The repo profile, traps, overlays, stage gates, packet
+boundaries, evidence logs, and PR review state become the thing the agent must
+obey.
+
+## How This Differs From GSD, Superpowers, And Similar Systems
+
+GSD, Superpowers, Compound Engineering, and similar tools are valuable execution
+systems. They give agents rhythm, discipline, and methods for doing a slice of
+work well.
+
+Agentic Governance adds the control layer around those slices.
+
+| System | Strong at | Where Agentic Governance Adds Control |
+|---|---|---|
+| GSD | Context shape and execution cadence | Durable packet truth, repo overlays, explicit proof gates, cross-session state |
+| Superpowers | Planning, TDD, review, verification discipline | Wave state, owned/forbidden surfaces, typed blockers, artifact-based resume |
+| Compound Engineering | Brainstorm-plan-work-review rhythm | Objective map, bounded continuation, evidence-backed closeout |
+| Ralph-style loops | Iterating hard on one task | Keeps the loop inside one packet so it cannot choose scope by itself |
+
+Short version:
+
+- execution systems help the agent work
+- Agentic Governance helps the work stay governed
+
+## Governance Artifacts
+
+The portable governance core still exists in this repo. It uses:
+
+- `objective-map.json`
+- `wave-state.json`
+- `packets/<packet-id>.json`
+- `evidence-log.json`
+- `blockers.json`
+
+These artifacts define what is active, what is owned, what is forbidden, what is
+blocked, what evidence exists, and what can close honestly.
+
+The starter governance skills live in [skills/](skills), and examples live in
+[examples/](examples).
+
+## Benchmark Proof
+
+This project came out of a multi-session benchmark using the actual
+`Superpowers` plugin in two branches:
+
+- `Superpowers` alone
+- `Superpowers` under Agentic Governance
+
+Both branches got through early waves. Later, the plain branch reset to an
+earlier commit while newer workflow artifacts still existed. The repo was no
+longer telling one coherent truth.
+
+The governed branch kept wave state, packet state, contracts, and evidence
+aligned across fresh sessions.
+
+The narrow claim:
+
+> Agentic Governance did not make the executor smarter. It made the work harder
+> to lose.
+
+More detail:
+
+- [docs/examples/superpowers-ab-test.md](docs/examples/superpowers-ab-test.md)
+- [docs/proof/founder-style-proof.md](docs/proof/founder-style-proof.md)
+- [docs/proof/white-paper-proof.md](docs/proof/white-paper-proof.md)
+
+## Public-Release Hygiene
+
+This repo is intended to be public. The release checks include:
+
+- no local absolute user paths
+- no known local project identifiers
+- no private-key blocks
+- no secret-looking token assignments
+- no vendored `node_modules`
+- high-severity npm audit checks for the MCP packages
+
+Run:
+
+```bash
+npm run public:sanitize
+npm run mcp:audit
+```
+
+## Repo Guide
+
+- [docs/ENTERPRISE_KIT.md](docs/ENTERPRISE_KIT.md): portable enterprise skills,
+  MCP servers, installer, and release checks
+- [docs/PROTOCOL.md](docs/PROTOCOL.md): governance artifact contract and adapter
+  rules
+- [docs/COMPARISON.md](docs/COMPARISON.md): positioning against GSD,
+  Superpowers, Compound Engineering, and Ralph-style loops
+- [docs/guides/use-with-superpowers.md](docs/guides/use-with-superpowers.md):
+  use Agentic Governance with Superpowers
+- [docs/examples/compound-engineering-walkthrough.md](docs/examples/compound-engineering-walkthrough.md):
+  concrete adapter walkthrough
+- [enterprise-skills/](enterprise-skills): extracted enterprise delivery skills
+- [mcp-servers/](mcp-servers): extracted MCP server source packages
+- [skills/](skills): portable governance and adapter skills
+- [templates/](templates): starter governance artifact shapes
+- [scripts/](scripts): installers, validators, audit helpers, and renderers
+- [tests/](tests): repository-level smoke and install tests
+
+## Honest Positioning
 
 Good claim:
 
-> Agentic Governance is a governance layer for existing agent workflows. It helps long-running work stay bounded, resumable, and evidence-backed.
+> Agentic Governance packages portable enterprise skills, MCP context servers,
+> tech-stack overlays, and governance artifacts so agent work can stay bounded,
+> resumable, reviewable, and evidence-backed.
 
 Bad claim:
 
-> Agentic Governance replaces execution tools or automatically solves governance by itself.
+> Agentic Governance replaces execution tools or guarantees perfect autonomous
+> delivery.
 
-That would be false.
-
-The value here is not magical execution.
-
-The value is governed continuity.
+That would be theater. The actual value is better than theater: the work gets a
+memory made of artifacts, proof, and boundaries.

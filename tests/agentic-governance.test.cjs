@@ -71,13 +71,15 @@ test('repo wiring exists at the root', () => {
   assert.equal(packageJson.private, false);
 
   const readme = fs.readFileSync(readmePath, 'utf8');
-  assert.match(readme, /Governance for agent workflows/i);
+  assert.match(readme, /Portable enterprise skills, MCP context servers, and repo-local overlays/i);
+  assert.match(readme, /The New Skills/i);
+  assert.match(readme, /The MCP Servers/i);
+  assert.match(readme, /Tech-Stack Detection And Overlays/i);
   assert.match(readme, /Compound Engineering/i);
   assert.match(readme, /GSD/i);
   assert.match(readme, /Superpowers/i);
-  assert.match(readme, /Superpowers A\/B Test/i);
-  assert.match(readme, /Use this with Superpowers/i);
-  assert.match(readme, /superpowers:scaffold/);
+  assert.match(readme, /Benchmark Proof/i);
+  assert.match(readme, /Public-Release Hygiene/i);
   assert.match(readme, /Portable enterprise kit/i);
   assert.match(readme, /enterprise:install/);
   assert.match(readme, /cortex-engine/);
