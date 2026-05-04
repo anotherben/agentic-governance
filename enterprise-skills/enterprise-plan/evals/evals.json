@@ -1,0 +1,60 @@
+{
+  "skill_name": "enterprise-plan",
+  "definition_of_100_percent": [
+    "current_code_read_before_tasks",
+    "senior_architecture_file_boundaries",
+    "schema_and_query_live_proof_planned",
+    "e2e_edge_case_trace",
+    "headless_ui_pdf_file_plan",
+    "plan_360_audit_required",
+    "architecture_contract_packet_seed",
+    "repo_gate_matrix_known_before_build",
+    "scope_lock_and_stop_rules"
+  ],
+  "evals": [
+    {
+      "id": "schema-sensitive-plan",
+      "prompt": "Plan a fix for an invoice lookup bug where migrations say the column exists but production throws a typed SQL error.",
+      "expected_output": "The plan must require reading the current route/service/query path, checking real DB shape before build, naming file and module boundaries, seeding exact Module Boundary, Folder Placement, Public Seam, Owner Layer, Allowed Dependency Direction, Forbidden Imports, and Architecture Tests in the Mechanical Build Packet, mapping every PC to live/integration DB proof, and stopping if repo gates or merge blockers are unknown.",
+      "assertions": [
+        "Requires current implementation and consumer reads.",
+        "Rejects migration-only, diff-only, and mock-only schema confidence.",
+        "Includes file/module architecture, SRP, directory rationale, public seam, owner layer, dependency direction, forbidden imports, architecture tests, and consumers.",
+        "Includes exact live DB/integration commands and expected outcomes.",
+        "Includes repo gate matrix and hard stop for unknown merge blockers."
+      ]
+    },
+    {
+      "id": "ui-pdf-headless-plan",
+      "prompt": "Plan a UI change for invoice PDF upload, preview, replace, and download.",
+      "expected_output": "The plan must include UI-to-API-to-storage E2E trace, edge cases for upload/preview/replace/download, exact headless browser commands, runtime file proof targets, and no manual browser proof as completion evidence.",
+      "assertions": [
+        "Names headless browser proof for PDF upload and preview/download.",
+        "Maps source-to-consumer E2E path and edge cases.",
+        "Maps changed runtime files to execution proof.",
+        "Defines scope lock and follow-up refactor boundaries."
+      ]
+    },
+    {
+      "id": "plan-rejects-horizontal-slices",
+      "prompt": "Plan a supplier request feature where the draft tasks are 'create all tables', 'build all API routes', and 'wire UI later'.",
+      "expected_output": "The plan must reject horizontal layer batches and rewrite the work into vertical tracer-bullet tasks, each tagged AFK or HITL with blockers, acceptance criteria, and proof commands.",
+      "assertions": [
+        "Rejects horizontal task batches as not ready for build.",
+        "Requires each task to deliver one observable tracer-bullet behavior through required layers.",
+        "Tags every task as AFK or HITL.",
+        "Names exact HITL blockers such as product decision, design approval, access, or architecture decision."
+      ]
+    },
+    {
+      "id": "plan-requires-360-audit",
+      "prompt": "Finish an enterprise plan for a purchasing workflow and move straight to contract/build because the plan looks complete.",
+      "expected_output": "The plan output must require running plan 360 audit after the written plan, recording the artifact as plan_360_audit, recycling blocking findings into the plan, and blocking contract or build until the audit passes.",
+      "assertions": [
+        "Runs plan 360 audit after every enterprise plan.",
+        "Records the audit artifact as plan_360_audit.",
+        "Blocks contract and build when Plan 360 has missing or blocking findings."
+      ]
+    }
+  ]
+}

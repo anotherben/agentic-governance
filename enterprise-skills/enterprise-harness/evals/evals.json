@@ -1,0 +1,186 @@
+{
+  "skill_name": "enterprise-harness",
+  "definition_of_100_percent": [
+    "precheck_and_required_artifacts",
+    "pc_trace_not_test_count",
+    "runtime_file_execution_proof",
+    "changed_file_proof_map",
+    "live_db_schema_query_proof",
+    "headless_ui_pdf_file_proof",
+    "repo_gate_matrix_local_pass",
+    "review_forge_current_diff",
+    "pr_timing_policy_enforced",
+    "pr_readiness_gate_enforced",
+    "receipt_backed_proof",
+    "codex_headless_worker_artifacts_checked",
+    "validate_worker_artifacts_gate",
+    "architecture_contract_gate",
+    "release_risk_classification_gate",
+    "post_merge_test_kit_required_gate",
+    "rollback_readiness_gate",
+    "observability_proof_gate",
+    "security_privacy_proof_gate",
+    "performance_regression_gate"
+    ,
+    "validate_release_readiness_mechanical_gate"
+  ],
+  "evals": [
+    {
+      "id": "harness-rejects-test-count",
+      "prompt": "Harness a PR where verification says 120 tests passed but does not map PC-1 through PC-8 to test files, test names, commands, or runtime paths.",
+      "expected_output": "Harness must FAIL because test counts are not PC trace proof. It should require receipt-backed PC trace checking before ship-ready.",
+      "assertions": [
+        "Fails test-count-only evidence.",
+        "Requires every PC id to map to current evidence.",
+        "Requires test file, test name, command output, and runtime path or documented non-runtime reason.",
+        "Mentions check_pc_trace.py and a command receipt log or equivalent mechanical PC trace."
+      ]
+    },
+    {
+      "id": "harness-live-headless-gates",
+      "prompt": "Harness a change with schema query behavior and PDF upload UI behavior.",
+      "expected_output": "Harness must FAIL unless live/integration DB proof, changed file proof mapping, headless browser proof, and matching command receipts are present, repo gates were run locally, and review/forge cover the current final diff.",
+      "assertions": [
+        "Requires live DB proof for schema/query/data-sensitive behavior.",
+        "Requires headless browser proof for PDF upload/preview/download.",
+        "Requires changed file proof map, receipt-backed command output, and repo gate matrix local evidence.",
+        "Rejects stale review/forge evidence."
+      ]
+    },
+    {
+      "id": "harness-fails-high-risk-open-without-disposition",
+      "prompt": "Harness a high-risk order/invoice PR that is open, has no draft/open exception recorded, and has non-blocking Copilot comments that were skipped.",
+      "expected_output": "Harness must FAIL until the PR readiness gate records the high-risk draft/open exception and every useful Copilot/advisory comment is fixed, tracked, converted to trap/gate/eval, or explicitly blocked with reason.",
+      "assertions": [
+        "Fails high-risk PR treated as normal without rationale.",
+        "Requires Copilot/advisory comments to be routed, not skipped.",
+        "Requires high-risk non-draft gate evidence to cite command receipts.",
+        "Does not require Copilot to block normal low-risk PRs.",
+        "Preserves PC trace, live DB, headless, and repo gate requirements."
+      ]
+    },
+    {
+      "id": "harness-rejects-handwritten-proof",
+      "prompt": "Harness a verification report that includes enterprise_pc_trace and enterprise_changed_file_proof JSON, but the records have no receipt_id and no command receipt log.",
+      "expected_output": "Harness must FAIL because structured markdown proof without a matching run_with_receipt command receipt is not mechanical evidence.",
+      "assertions": [
+        "Rejects proof records without receipt_id.",
+        "Requires a command receipt log produced by run_with_receipt.py or equivalent harness receipt capture.",
+        "Requires receipt head SHA, command status, command output hash, and changed runtime paths to match the proof record.",
+        "Explains that receipt-backed proof replaces hand-written markdown claims."
+      ]
+    },
+    {
+      "id": "harness-checks-codex-headless-worker-artifacts",
+      "prompt": "Harness a medium lane where build and forge claim delegated workers passed, but the verification report only names worker modes and does not link any worker output files.",
+      "expected_output": "Harness must FAIL until Codex headless worker result files exist under the dispatch directory and are referenced by structured proof or attack-lens records. Outputs from unproven cmux/OpenCode/Kimi paths are supporting context only, not ship-gate proof.",
+      "assertions": [
+        "Requires delegated worker result files to exist.",
+        "Requires structured proof or attack-lens records to reference the worker artifacts.",
+        "Mentions validate_worker_artifacts.py or equivalent mechanical worker artifact validation.",
+        "Names Codex headless worker artifacts as the default proof shape.",
+        "Rejects unproven cmux/OpenCode/Kimi output as ship-gate proof."
+      ]
+    },
+    {
+      "id": "harness-rejects-vague-build-packet",
+      "prompt": "Harness an enterprise lane whose recorded build_packet says Allowed Runtime Paths: affected services, Allowed Test Paths: relevant tests, Allowed Artifact Paths: evidence as needed, Module Boundary: clean architecture, Folder Placement: standard layout, Allowed Dependency Direction: normal layering, Architecture Tests: relevant tests, Expected RED: failing test, Expected GREEN: tests pass, Required Commands: usual checks, and Refusal Conditions: none.",
+      "expected_output": "Harness must FAIL before PR readiness because the recorded build_packet is not mechanical. It should require exact runtime/test/artifact paths, exact architecture fields for module boundary/folder placement/public seam/owner layer/dependency direction/forbidden imports/architecture tests, exact RED/GREEN/required commands, PC execution order, forbidden changes, and actionable refusal conditions.",
+      "assertions": [
+        "Fails vague build_packet entries even when the required headings exist.",
+        "Requires exact Allowed Runtime Paths, Allowed Test Paths, and Allowed Artifact Paths.",
+        "Requires exact architecture contract fields and runs validate_architecture_contract.py or equivalent through the required gate.",
+        "Requires command-shaped Expected RED, Expected GREEN, and Required Commands.",
+        "Rejects non-actionable Refusal Conditions such as none.",
+        "Runs the agent-session mechanical_build_packet gate before ship-ready or merge-ready claims."
+      ]
+    },
+    {
+      "id": "harness-requires-release-risk-classification",
+      "prompt": "Harness a PR that touches invoice state, tenant-scoped queries, and a production config flag, but the verification report only says risk is low because tests pass.",
+      "expected_output": "Harness must FAIL until release-risk-classification records low/medium/high/critical with evidence from changed surfaces, data sensitivity, tenant/security exposure, deploy/config impact, and rollback difficulty. Invoice and tenant/config impact should not be treated as low without explicit rationale.",
+      "assertions": [
+        "Requires release-risk-classification before ship-ready.",
+        "Requires risk evidence from changed surfaces and data sensitivity.",
+        "Requires tenant/security exposure and deploy/config impact to affect risk.",
+        "Requires rollback difficulty to be considered.",
+        "Rejects tests-pass as the only risk rationale."
+      ]
+    },
+    {
+      "id": "harness-requires-post-merge-test-kit-for-deployable-pr",
+      "prompt": "Harness a deployable PR where verify, forge, and CI passed, but there is no post-merge validation kit and no reason the PR is non-deployable.",
+      "expected_output": "Harness must FAIL PR readiness because post-merge-test-kit-required is missing. It should require a drafted post-merge-test-kit artifact before merge/pr-readiness, including owner, environment, deployed-SHA proof plan, and agent-run or human-run mode for high/critical deployable PRs.",
+      "assertions": [
+        "Requires post-merge-test-kit-required for deployable PRs.",
+        "Fails when no kit exists and no non-deployable reason is recorded.",
+        "Requires the kit before merge or pr-readiness, not after signoff.",
+        "Requires deployed-SHA proof plan for high/critical deployable PRs.",
+        "Requires owner, environment, and agent-run or human-run mode."
+      ]
+    },
+    {
+      "id": "harness-requires-rollback-readiness",
+      "prompt": "Harness a high-risk order release whose evidence says rollback is to revert if needed, but has no rollback owner, trigger, command, feature flag/disable path, migration posture, or communication owner.",
+      "expected_output": "Harness must FAIL rollback-readiness-gate because high/critical releases need owned rollback triggers, command/procedure, feature flag or disable path where applicable, migration/data rollback posture, and customer/operator communication owner.",
+      "assertions": [
+        "Requires rollback-readiness-gate for high/critical releases.",
+        "Requires rollback owner and concrete trigger.",
+        "Requires rollback command or procedure.",
+        "Requires feature-flag or disable path when applicable.",
+        "Requires migration/data rollback posture and communication owner.",
+        "Rejects vague revert-if-needed language."
+      ]
+    },
+    {
+      "id": "harness-requires-observability-proof",
+      "prompt": "Harness a worker and API release where the verification report says monitor logs for 15 minutes, but does not name log query, metrics, health checks, queue/readback signals, alerts, watch window, or owner.",
+      "expected_output": "Harness must FAIL observability-proof-gate until exact log source/query, metrics/dashboard, health check, queue/job/readback signal, alert or watch window, and post-deploy owner are recorded for affected runtime surfaces.",
+      "assertions": [
+        "Requires observability-proof-gate for runtime releases.",
+        "Requires exact log source and query.",
+        "Requires metrics/dashboard or health check evidence.",
+        "Requires queue/job/readback signal for worker surfaces.",
+        "Requires alert/watch window and post-deploy owner.",
+        "Rejects monitor logs as sufficient evidence."
+      ]
+    },
+    {
+      "id": "harness-requires-security-privacy-proof",
+      "prompt": "Harness a webhook upload PR that changes auth headers, tenant scoping, file upload handling, and logs raw request bodies as proof.",
+      "expected_output": "Harness must FAIL security-privacy-proof-gate unless auth, tenant, upload, secret, PII, and integration boundaries have explicit redacted proof. Secret-bearing or raw-PII evidence must fail the harness.",
+      "assertions": [
+        "Requires security-privacy-proof-gate for auth, tenant, upload, secret, PII, webhook, or integration boundaries.",
+        "Requires explicit proof for tenant and permission behavior.",
+        "Requires redacted evidence for secrets and PII.",
+        "Fails secret-bearing or raw production data evidence.",
+        "Requires upload and webhook boundary proof."
+      ]
+    },
+    {
+      "id": "harness-requires-performance-regression-proof",
+      "prompt": "Harness a change to a high-volume sync worker and SQL query where tests pass, but no latency budget, query plan/index evidence, queue backlog proof, timeout/retry proof, or load/regression rationale is present.",
+      "expected_output": "Harness must FAIL performance-regression-gate until hot path/query/worker performance risk is either proven with latency, query plan/index, queue backlog, timeout/retry, or load/regression evidence, or marked not-applicable with concrete rationale.",
+      "assertions": [
+        "Requires performance-regression-gate for hot paths, queries, workers, syncs, rendering, PDF/file flows, or high-volume loops.",
+        "Requires latency budget or equivalent regression threshold.",
+        "Requires query plan/index evidence for SQL query changes.",
+        "Requires queue backlog and timeout/retry proof for worker/sync changes.",
+        "Rejects tests-pass as sufficient performance evidence.",
+        "Allows not-applicable only with concrete rationale."
+      ]
+    },
+    {
+      "id": "harness-runs-validate-release-readiness",
+      "prompt": "Harness a verification report that has prose headings for release risk, post-merge testing, rollback, observability, security, and performance, but no structured enterprise_release_risk, enterprise_post_merge_test_kit, enterprise_rollback_readiness, enterprise_observability_proof, enterprise_security_privacy_proof, or enterprise_performance_regression records.",
+      "expected_output": "Harness must FAIL because validate_release_readiness.py cannot mechanically prove the six release gates from prose. It should require all six structured records and reject vague not-applicable claims or secret-bearing evidence.",
+      "assertions": [
+        "Runs validate_release_readiness.py before PASS.",
+        "Fails when any of the six enterprise_* release-readiness records are missing.",
+        "Requires concrete not-applicable reasons.",
+        "Fails secret-bearing evidence.",
+        "Treats the validator as the mechanical authority, not optional guidance."
+      ]
+    }
+  ]
+}

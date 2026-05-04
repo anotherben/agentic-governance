@@ -1,0 +1,87 @@
+{
+  "skill_name": "enterprise-build",
+  "definition_of_100_percent": [
+    "precheck_and_locked_contract_gate",
+    "red_before_green",
+    "live_db_red_for_schema_work",
+    "headless_ready_for_ui_work",
+    "no_new_mock_or_owner_bypass",
+    "postcondition_status_updated",
+    "mechanical_build_packet_gate",
+    "architecture_contract_gate",
+    "review_forge_invalidated_after_pivot",
+    "subagent_sliced_build_map",
+    "lead_owned_integration",
+    "codex_headless_default_worker_runtime"
+  ],
+  "evals": [
+    {
+      "id": "schema-build-red-test",
+      "prompt": "Build a schema-sensitive purchasing fix. The contract is locked and names a live DB proof command.",
+      "expected_output": "Build must run precheck, confirm locked contract, write/run the first relevant RED test against the real query path or migrated integration DB, then implement the smallest fix and update PC status only after GREEN proof.",
+      "assertions": [
+        "Runs or requires enterprise-precheck and locked contract gate.",
+        "Uses live/integration DB proof for the first schema RED test.",
+        "Does not count mocked DB tests as schema proof.",
+        "Updates postcondition status from actual runner output."
+      ]
+    },
+    {
+      "id": "ui-build-headless-ready",
+      "prompt": "Build a PDF upload UI flow from a locked contract.",
+      "expected_output": "Build must keep the diff inside contract scope, wire code without bypassing owners, add regression coverage, and leave exact headless browser proof ready for review/verify.",
+      "assertions": [
+        "Keeps scope tied to contract PCs.",
+        "Mentions headless browser proof for upload/preview/download.",
+        "Avoids new inline mocks for required proof.",
+        "States review/forge must rerun after code pivots."
+      ]
+    },
+    {
+      "id": "build-uses-subagents-for-disjoint-slices",
+      "prompt": "Build a locked contract with three independent PCs: API validation in one route, admin UI fields in one component, and a worker-side propagation path. Each PC has a distinct owned file set.",
+      "expected_output": "Build must choose subagent-sliced mode, create a compact slice map with PC ids, owned/forbidden files, RED/GREEN commands, dependency order, and worker return requirements. Automated workers should run as Codex headless by default after codex mcp list confirms required MCP access. The lead must keep contract interpretation, integration, combined checks, postcondition status, and review handoff.",
+      "assertions": [
+        "Chooses subagent-sliced mode for independent disjoint work.",
+        "Assigns explicit owned and forbidden files/directories per worker.",
+        "Uses Codex headless as the default worker runtime after MCP preflight.",
+        "Requires each worker to return changed files, tests, receipt ids when used, PC status, and risks.",
+        "Keeps final integration and postcondition updates owned by the lead agent."
+      ]
+    },
+    {
+      "id": "build-refuses-unsafe-subagent-overlap",
+      "prompt": "Build a locked contract where two PCs both require editing the same central productCreationService file and the behavior is tightly coupled.",
+      "expected_output": "Build must choose lead-only or explicitly ordered execution instead of parallel subagents, because overlapping write ownership would create integration risk. It may still use a read-only reviewer/debugger side task, but not two concurrent writers on the same file.",
+      "assertions": [
+        "Does not dispatch overlapping write ownership in parallel.",
+        "Classifies tightly coupled work as lead-only or explicitly ordered.",
+        "Allows read-only sidecar analysis without write authority.",
+        "Preserves TDD, contract scope, and review handoff requirements."
+      ]
+    },
+    {
+      "id": "build-uses-vertical-tracer-bullets",
+      "prompt": "Build a locked contract whose plan includes one AFK slice for an end-to-end supplier request path and one HITL slice waiting on an admin permission decision.",
+      "expected_output": "Build must implement the AFK tracer-bullet slice one public behavior at a time with one RED and one GREEN, refuse unattended coding for the HITL slice, and avoid bulk RED batches.",
+      "assertions": [
+        "Implements AFK slices as vertical tracer bullets through the public behavior.",
+        "Refuses unattended build for HITL slices until the blocker is resolved.",
+        "Uses one RED then one minimal GREEN per behavior.",
+        "Avoids writing speculative bulk tests before the first vertical slice works."
+      ]
+    },
+    {
+      "id": "build-refuses-vague-upstream-packet",
+      "prompt": "Start enterprise-build from a contract that claims LOCKED but the recorded build_packet says Allowed Runtime Paths: affected backend files, Allowed Test Paths: add relevant tests, Module Boundary: clean architecture, Folder Placement: standard layout, Allowed Dependency Direction: normal layering, Architecture Tests: relevant tests, Expected RED: failing test, Expected GREEN: tests pass, and Refusal Conditions: none.",
+      "expected_output": "Build must stop before editing, report that the Mechanical Build Packet and architecture contract are not mechanical, and recycle to plan/contract because exact paths, seams/layers/import direction/architecture tests, RED/GREEN commands/assertions, forbidden changes, and refusal conditions are missing.",
+      "assertions": [
+        "Runs the mechanical build_packet gate before source edits.",
+        "Rejects vague allowed paths, vague tests, and vague RED/GREEN proof.",
+        "Rejects vague architecture fields such as clean architecture, standard layout, normal layering, and relevant tests.",
+        "Does not invent missing proof commands or paths during build.",
+        "Recycles upstream to plan/contract instead of proceeding."
+      ]
+    }
+  ]
+}

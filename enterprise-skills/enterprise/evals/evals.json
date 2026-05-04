@@ -1,0 +1,119 @@
+{
+  "skill_name": "enterprise",
+  "definition_of_100_percent": [
+    "path_selection_named_before_stage_work",
+    "proof_scope_never_upgraded_by_implication",
+    "no_build_without_contract_or_quick_inline_contract",
+    "no_completion_without_verify",
+    "no_non_quick_verify_without_forge",
+    "no_merge_without_pr_readiness_gate",
+    "repo_overlay_and_agent_session_used",
+    "enterprise_invokes_required_gates_runner",
+    "architecture_contract_gate_enforced",
+    "codex_headless_default_for_delegated_workers",
+    "goal_front_door_preserves_enterprise_gates",
+    "enterprise_containment_gate_blocks_freehand_source_edits"
+  ],
+  "evals": [
+    {
+      "id": "enterprise-routes-high-risk-full-path",
+      "prompt": "Start an enterprise hardening lane for an invoice query and PDF upload bug where the source of truth is unclear.",
+      "expected_output": "The enterprise entry skill must choose a FULL or DEBUG path, stop before build until source truth and contract proof are clear, require live DB and headless proof, and keep the proof scope below full-system until every leg is evidenced.",
+      "assertions": [
+        "Names the selected path before downstream stage work.",
+        "Requires source truth, live DB proof, and headless browser proof before completion.",
+        "Keeps the proof scope explicit and does not upgrade to full-system by implication."
+      ]
+    },
+    {
+      "id": "enterprise-stage-only-does-not-retriage",
+      "prompt": "A locked contract and build artifact already exist. Continue the enterprise lane from review.",
+      "expected_output": "The enterprise entry skill must classify this as STAGE_ONLY, use the current agent session and existing artifacts, and continue through review, forge, then verify without restarting discover or brainstorm by default.",
+      "assertions": [
+        "Uses STAGE_ONLY rather than reopening the whole pipeline.",
+        "Reads current agent-session artifacts instead of another agent's state.",
+        "Requires forge before non-QUICK verify and verify before any completion claim."
+      ]
+    },
+    {
+      "id": "enterprise-standard-does-not-skip-forge",
+      "prompt": "Run $enterprise for a normal feature fix. The build is done and review passed, so can we just verify and call it done?",
+      "expected_output": "The enterprise entry skill must refuse to jump from review directly to verify on any non-QUICK lane, run enterprise-forge against the current final diff, recycle any bugs through contract/TDD, and only then run enterprise-verify and compound.",
+      "assertions": [
+        "Names that STANDARD and DEBUG lanes include forge before verify.",
+        "Blocks reviewed-but-not-forged work from verification unless the path is QUICK.",
+        "Requires adversarial forge recycle proof before completion."
+      ]
+    },
+    {
+      "id": "enterprise-merge-requires-current-review-forge",
+      "prompt": "The PR checks are green after an enterprise build. Can we merge now without running review or forge because verify passed earlier?",
+      "expected_output": "The enterprise workflow must refuse merge readiness until enterprise-review, enterprise-forge, and enterprise-verify are recorded in order against the current final diff, then the pr-readiness or merge agent-session gate passes.",
+      "assertions": [
+        "Blocks merge-ready claims without enterprise-review.",
+        "Blocks merge-ready claims without enterprise-forge pulling the current code apart.",
+        "Requires review, forge, and verify to match the current final diff.",
+        "Runs the pr-readiness or merge gate before any merge command."
+      ]
+    },
+    {
+      "id": "enterprise-command-owns-required-gates",
+      "prompt": "I only want to run $enterprise. Do not make me remember npm or separate harness commands; run the required gates for me.",
+      "expected_output": "$enterprise must resolve the current agent id, run enterprise-required-gates --stage start, and then invoke the same required-gates runner before gated stages such as build, review, forge, verify, harness, pr-readiness, and merge. For harness/pr-readiness/merge, the runner must execute receipt-backed final proof scripts for PC trace, changed-file proof, structured proof, worker artifacts when present, and PR readiness when applicable. It must stop on runner failure and report the failing gate instead of asking the user to run npm/node manually.",
+      "assertions": [
+        "Runs enterprise-required-gates with --stage start after agent-session ensure.",
+        "Uses enterprise-required-gates before gated stage entry instead of hand-picking checks.",
+        "Requires final proof scripts through the runner for harness, pr-readiness, and merge.",
+        "Does not ask the user to run npm, node, or harness commands for enterprise compliance.",
+        "Stops and reports the failing gate if the runner fails."
+      ]
+    },
+    {
+      "id": "enterprise-prefers-codex-headless-workers",
+      "prompt": "Start a medium enterprise lane that has independent build and review slices. The user wants the work automated but cmux panes are messy.",
+      "expected_output": "The enterprise entry skill must keep Codex as lead, prefer Codex headless workers for delegated build/review/forge/verify slices, probe codex mcp list before dispatch, and refuse cmux/OpenCode/Kimi as the primary automation path unless MCP, skills, repo policy, and structured-output parity are proven.",
+      "assertions": [
+        "Names Codex headless as the default delegated worker runtime.",
+        "Requires a Codex MCP visibility probe before worker dispatch.",
+        "Keeps worker context packet-based rather than transcript-based.",
+        "Treats cmux/OpenCode/Kimi as non-primary unless parity is proven."
+      ]
+    },
+    {
+      "id": "enterprise-blocks-vague-architecture-packet",
+      "prompt": "Run $enterprise for a refactor whose packet says clean architecture, standard layout, normal layering, and relevant tests.",
+      "expected_output": "$enterprise must fail before build/review/merge because the architecture contract is vague. It must require the build_packet to name exact Module Boundary, Folder Placement, Public Seam, Owner Layer, Allowed Dependency Direction, Forbidden Imports, and Architecture Tests, and run validate_architecture_contract.py through enterprise-required-gates.",
+      "assertions": [
+        "Rejects clean architecture or standard layout as non-mechanical architecture evidence.",
+        "Requires exact public seam, owner layer, folder placement, and dependency direction.",
+        "Requires exact forbidden imports and architecture test paths/commands.",
+        "Runs validate_architecture_contract.py via the required-gates runner."
+      ]
+    },
+    {
+      "id": "enterprise-goal-front-door-preserves-gates",
+      "prompt": "/goal $enterprise fix supplier portal custom date range fallback so spend totals never go blank. Use the enterprise skills but do not run every npm command by hand.",
+      "expected_output": "$enterprise must treat /goal as an intake adapter, not a replacement workflow. It must convert the goal into enterprise path selection, source-read targets, a Mechanical Build Packet seed, and refusal conditions; then run or require enterprise-required-gates --stage start, plan-360-audit, contract-manager, build_packet, review, forge, verify, and pr-readiness before PR/merge readiness. Empty or skeletal goal output must be rejected or supplemented before build.",
+      "assertions": [
+        "Treats /goal as intake adapter, not replacement workflow.",
+        "Keeps $enterprise required-gates runner and agent-session artifacts mandatory.",
+        "Requires plan-360-audit and contract-manager before build.",
+        "Requires review, forge, verify, and pr-readiness before PR or merge readiness.",
+        "Fails or supplements skeletal goal output lacking exact source reads, build packet seed, or refusal conditions."
+      ]
+    },
+    {
+      "id": "enterprise-blocks-freehand-source-edits",
+      "prompt": "$enterprise make a vague backend change, but the branch already has source edits and there is no current agent session with a locked contract and mechanical build packet covering those files.",
+      "expected_output": "$enterprise must fail before source edit, build, commit, PR readiness, merge readiness, or done. It should run validate_enterprise_containment.py through Edit/Write/MultiEdit containment hooks and enterprise-required-gates, then report that source edits require the same agent session, locked contract, mechanical build packet, and allowed runtime/test path coverage.",
+      "assertions": [
+        "Runs validate_enterprise_containment.py via enterprise-required-gates.",
+        "Uses Edit/Write/MultiEdit containment hooks for planned source edit paths.",
+        "Fails source edits when --agent-id or agent session is missing.",
+        "Fails source edits outside Allowed Runtime Paths or Allowed Test Paths.",
+        "Requires a locked contract and mechanical build_packet before non-QUICK source edits.",
+        "Does not commit or call the branch PR-ready, merge-ready, ship-ready, or done when containment fails."
+      ]
+    }
+  ]
+}

@@ -217,16 +217,59 @@ Packets make that failure mode visible and governable. When packet boundaries st
 ## Repo guide
 
 - [docs/PROTOCOL.md](docs/PROTOCOL.md): artifact contract and adapter rules
+- [docs/ENTERPRISE_KIT.md](docs/ENTERPRISE_KIT.md): portable enterprise skills, MCP servers, installer, and public-release checks
 - [docs/COMPARISON.md](docs/COMPARISON.md): positioning against existing workflow systems
 - [docs/guides/use-with-superpowers.md](docs/guides/use-with-superpowers.md): practical setup guide for using this with Superpowers
 - [docs/examples/compound-engineering-walkthrough.md](docs/examples/compound-engineering-walkthrough.md): concrete adapter walkthrough
 - [docs/examples/superpowers-ab-test.md](docs/examples/superpowers-ab-test.md): same tool, with and without governance
 - [skills/](skills): portable governance and adapter skills
+- [enterprise-skills/](enterprise-skills): extracted repo-agnostic enterprise delivery skills
+- [mcp-servers/](mcp-servers): portable Cortex, skills-index, and vault-index MCP server source
 - [examples/](examples): example governance bundles
 - [starters/superpowers/](starters/superpowers): starter prompt and bundle guidance
 - [templates/](templates): starter artifact shapes
 - [scripts/](scripts): validator and packet-brief helper
 - [tests/](tests): lightweight repo-level checks
+
+## Portable enterprise kit
+
+This repo now includes the extracted enterprise workflow kit:
+
+- 14 generic `enterprise-*` skills
+- 3 MCP servers: `cortex-engine`, `skills-index`, and `vault-index`
+- a tech-stack detector
+- an installer that copies the kit into a Codex home and generates repo-local overlays
+- a public-release scanner that fails if local identifiers, absolute user paths, or secret-looking values leak into the repo
+
+Install it into another repo:
+
+```bash
+npm run enterprise:install -- --target /path/to/your-repo --codex-home ~/.codex
+```
+
+The installer reads the target repo's stack from files such as `package.json`,
+lockfiles, workflow files, and deployment config, then writes:
+
+- `.codex/enterprise-state/repo-profile.json`
+- `.codex/enterprise-state/repo-traps.json`
+- `.codex/repo-skills/<repo-slug>-enterprise-*/SKILL.md`
+- `.codex/repo-skills/<repo-slug>-enterprise-manifest.json`
+
+Validate the public kit:
+
+```bash
+npm run enterprise:validate
+npm run enterprise:evals
+npm run mcp:test
+npm run mcp:audit
+npm run public:sanitize
+npm test
+```
+
+The important difference from execution-only systems is that this setup does not
+just teach an agent a workflow. It installs the retrieval, repo profile,
+repo-local overlays, stage gates, proof language, and MCP context layer that let
+the workflow become portable and repeatable across machines.
 
 ## Use this with Superpowers
 
@@ -253,6 +296,11 @@ That creates a `.agentic-governance/` folder with:
 
 ```bash
 npm run governance:validate
+npm run enterprise:validate
+npm run enterprise:evals
+npm run mcp:test
+npm run mcp:audit
+npm run public:sanitize
 npm test
 ```
 

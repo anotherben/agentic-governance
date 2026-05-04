@@ -8,6 +8,7 @@ const { execFileSync } = require('node:child_process');
 const root = path.resolve(__dirname, '..');
 const packageJsonPath = path.join(root, 'package.json');
 const comparisonPath = path.join(root, 'docs', 'COMPARISON.md');
+const enterpriseKitPath = path.join(root, 'docs', 'ENTERPRISE_KIT.md');
 const protocolPath = path.join(root, 'docs', 'PROTOCOL.md');
 const readmePath = path.join(root, 'README.md');
 const superpowersGuidePath = path.join(root, 'docs', 'guides', 'use-with-superpowers.md');
@@ -41,17 +42,33 @@ const superpowersGovernedPacketPath = path.join(
 const validatorPath = path.join(root, 'scripts', 'validate-governance.cjs');
 const briefPath = path.join(root, 'scripts', 'render-packet-brief.cjs');
 const scaffoldPath = path.join(root, 'scripts', 'scaffold-superpowers-kit.cjs');
+const detectPath = path.join(root, 'scripts', 'detect-tech-stack.cjs');
+const installPlatformPath = path.join(root, 'scripts', 'install-agentic-platform.cjs');
+const validateEnterpriseKitPath = path.join(root, 'scripts', 'validate-enterprise-kit.cjs');
+const validatePublicReleasePath = path.join(root, 'scripts', 'validate-public-release.cjs');
 
 const { validateGovernanceBundle } = require(validatorPath);
 const { readPacket, renderPacketBrief } = require(briefPath);
+const { detectTechStack } = require(detectPath);
+const { installEnterpriseKit } = require(installPlatformPath);
+const { validateEnterpriseKit } = require(validateEnterpriseKitPath);
+const { validatePublicRelease } = require(validatePublicReleasePath);
 
 test('repo wiring exists at the root', () => {
   const packageJson = JSON.parse(fs.readFileSync(packageJsonPath, 'utf8'));
   const scripts = packageJson.scripts || {};
 
   assert.equal(scripts['governance:validate'], 'node scripts/validate-governance.cjs');
+  assert.equal(scripts['enterprise:detect'], 'node scripts/detect-tech-stack.cjs');
+  assert.equal(scripts['enterprise:evals'], 'python3 enterprise-skills/enterprise/scripts/validate_evals.py --root enterprise-skills --json');
+  assert.equal(scripts['enterprise:install'], 'node scripts/install-agentic-platform.cjs');
+  assert.equal(scripts['enterprise:validate'], 'node scripts/validate-enterprise-kit.cjs');
+  assert.equal(scripts['mcp:audit'], 'node scripts/audit-mcp-servers.cjs');
+  assert.equal(scripts['mcp:test'], 'node scripts/test-mcp-servers.cjs');
+  assert.equal(scripts['public:sanitize'], 'node scripts/validate-public-release.cjs');
   assert.equal(scripts['superpowers:scaffold'], 'node scripts/scaffold-superpowers-kit.cjs');
   assert.equal(scripts['test'], 'node tests/agentic-governance.test.cjs');
+  assert.equal(packageJson.private, false);
 
   const readme = fs.readFileSync(readmePath, 'utf8');
   assert.match(readme, /Governance for agent workflows/i);
@@ -61,6 +78,11 @@ test('repo wiring exists at the root', () => {
   assert.match(readme, /Superpowers A\/B Test/i);
   assert.match(readme, /Use this with Superpowers/i);
   assert.match(readme, /superpowers:scaffold/);
+  assert.match(readme, /Portable enterprise kit/i);
+  assert.match(readme, /enterprise:install/);
+  assert.match(readme, /cortex-engine/);
+  assert.match(readme, /skills-index/);
+  assert.match(readme, /vault-index/);
 
   const comparison = fs.readFileSync(comparisonPath, 'utf8');
   assert.match(comparison, /Ralph/i);
@@ -69,6 +91,11 @@ test('repo wiring exists at the root', () => {
   const protocol = fs.readFileSync(protocolPath, 'utf8');
   assert.match(protocol, /objective-map\.json/);
   assert.match(protocol, /AIIMS governance model/i);
+
+  const enterpriseKit = fs.readFileSync(enterpriseKitPath, 'utf8');
+  assert.match(enterpriseKit, /14 generic enterprise stages/);
+  assert.match(enterpriseKit, /Tech Stack Detection/);
+  assert.match(enterpriseKit, /public sanitization/i);
 
   const walkthrough = fs.readFileSync(exampleWalkthroughPath, 'utf8');
   assert.match(walkthrough, /Compound Engineering Walkthrough/);
@@ -176,4 +203,82 @@ test('superpowers scaffold creates a usable governed starter bundle', () => {
   assert.deepEqual(packet.allowedAdapters, ['superpowers']);
   assert.equal(waveState.activeAdapter, 'superpowers');
   assert.match(prompt, /do not widen the packet scope silently/i);
+});
+
+test('enterprise kit validates and public scan has no local identifiers', () => {
+  const kit = validateEnterpriseKit();
+  assert.equal(kit.ok, true, kit.failures.join('\n'));
+  assert.equal(kit.enterpriseSkillCount, 14);
+  assert.equal(kit.mcpServerCount, 3);
+
+  const release = validatePublicRelease({ rootDir: root });
+  assert.equal(release.ok, true, JSON.stringify(release.findings, null, 2));
+});
+
+test('tech-stack detector reads a target repo and installer creates overlays plus MCP servers', () => {
+  const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'agentic-platform-target-'));
+  const codexHome = path.join(tempRoot, '.codex-home');
+  const targetRoot = path.join(tempRoot, 'sample-app');
+  fs.mkdirSync(targetRoot, { recursive: true });
+  fs.writeFileSync(
+    path.join(targetRoot, 'package.json'),
+    JSON.stringify({
+      name: 'sample-retail-api',
+      scripts: { test: 'node --test' },
+      dependencies: {
+        express: '^4.18.0',
+        pg: '^8.11.0',
+        react: '^18.2.0',
+      },
+      devDependencies: {
+        jest: '^29.0.0',
+        '@playwright/test': '^1.40.0',
+        typescript: '^5.0.0',
+      },
+    }, null, 2),
+  );
+  fs.mkdirSync(path.join(targetRoot, '.github', 'workflows'), { recursive: true });
+  fs.writeFileSync(path.join(targetRoot, '.github', 'workflows', 'ci.yml'), 'name: ci\n');
+
+  const detected = detectTechStack(targetRoot);
+  assert.equal(detected.repoSlug, 'sample-retail-api');
+  assert.deepEqual(detected.runtimes, ['node']);
+  assert.deepEqual(detected.frameworks, ['express']);
+  assert.deepEqual(detected.frontend, ['react']);
+  assert.deepEqual(detected.databases, ['postgresql']);
+  assert.ok(detected.testing.includes('jest'));
+  assert.ok(detected.testing.includes('playwright'));
+
+  const result = installEnterpriseKit({ target: targetRoot, codexHome });
+  assert.equal(result.ok, true);
+  assert.equal(result.stack.overlayFamily, 'sample-retail-api-enterprise');
+
+  const profile = JSON.parse(fs.readFileSync(path.join(targetRoot, '.codex', 'enterprise-state', 'repo-profile.json'), 'utf8'));
+  assert.equal(profile.repo_slug, 'sample-retail-api');
+  assert.equal(profile.overlay_family, 'sample-retail-api-enterprise');
+  assert.deepEqual(profile.tech_stack.databases, ['postgresql']);
+
+  const overlayPath = path.join(
+    targetRoot,
+    '.codex',
+    'repo-skills',
+    'sample-retail-api-enterprise-build',
+    'SKILL.md',
+  );
+  const manifestPath = path.join(
+    targetRoot,
+    '.codex',
+    'repo-skills',
+    'sample-retail-api-enterprise-manifest.json',
+  );
+  assert.equal(fs.existsSync(overlayPath), true);
+  assert.equal(fs.existsSync(manifestPath), true);
+  assert.match(fs.readFileSync(overlayPath, 'utf8'), /database=postgresql/);
+
+  assert.equal(fs.existsSync(path.join(codexHome, 'skills', 'enterprise-build', 'SKILL.md')), true);
+  assert.equal(fs.existsSync(path.join(codexHome, 'skills', 'enterprise-pr-review', 'SKILL.md')), true);
+  assert.equal(fs.existsSync(path.join(codexHome, 'mcp-servers', 'skills-index', 'package.json')), true);
+  assert.equal(fs.existsSync(path.join(codexHome, 'mcp-servers', 'cortex-engine', 'src', 'server.js')), true);
+  assert.equal(fs.existsSync(path.join(codexHome, 'mcp-servers', 'vault-index', 'src', 'server.js')), true);
+  assert.equal(fs.existsSync(path.join(codexHome, 'mcp-servers', 'skills-index', 'node_modules')), false);
 });
