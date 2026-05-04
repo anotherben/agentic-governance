@@ -1,0 +1,266 @@
+#!/usr/bin/env node
+'use strict';
+
+const fs = require('node:fs');
+const path = require('node:path');
+const { detectTechStack, ENTERPRISE_STAGES } = require('./detect-tech-stack.cjs');
+
+const root = path.resolve(__dirname, '..');
+const enterpriseSkillsRoot = path.join(root, 'enterprise-skills');
+const mcpServersRoot = path.join(root, 'mcp-servers');
+
+function parseArgs(argv) {
+  const args = {
+    target: process.cwd(),
+    codexHome: path.join(process.env.HOME || process.cwd(), '.codex'),
+    dryRun: false,
+  };
+  for (let index = 0; index < argv.length; index += 1) {
+    const arg = argv[index];
+    if (arg === '--target') {
+      args.target = argv[++index];
+    } else if (arg === '--codex-home') {
+      args.codexHome = argv[++index];
+    } else if (arg === '--dry-run') {
+      args.dryRun = true;
+    } else {
+      throw new Error(`unknown argument: ${arg}`);
+    }
+  }
+  return args;
+}
+
+function ensureDir(dir, dryRun) {
+  if (!dryRun) fs.mkdirSync(dir, { recursive: true });
+}
+
+function copyFile(src, dest, dryRun, copied) {
+  copied.push(dest);
+  if (dryRun) return;
+  fs.mkdirSync(path.dirname(dest), { recursive: true });
+  fs.copyFileSync(src, dest);
+}
+
+function copyTree(src, dest, dryRun, copied) {
+  const stat = fs.statSync(src);
+  if (stat.isDirectory()) {
+    if (path.basename(src) === 'node_modules' || path.basename(src) === '.git') return;
+    ensureDir(dest, dryRun);
+    for (const entry of fs.readdirSync(src)) {
+      copyTree(path.join(src, entry), path.join(dest, entry), dryRun, copied);
+    }
+    return;
+  }
+  if (stat.isFile()) {
+    copyFile(src, dest, dryRun, copied);
+  }
+}
+
+function writeJson(filePath, data, dryRun, written) {
+  written.push(filePath);
+  if (dryRun) return;
+  fs.mkdirSync(path.dirname(filePath), { recursive: true });
+  fs.writeFileSync(filePath, `${JSON.stringify(data, null, 2)}\n`, 'utf8');
+}
+
+function writeText(filePath, content, dryRun, written) {
+  written.push(filePath);
+  if (dryRun) return;
+  fs.mkdirSync(path.dirname(filePath), { recursive: true });
+  fs.writeFileSync(filePath, content, 'utf8');
+}
+
+function repoProfile(stack) {
+  return {
+    schema_version: 1,
+    generated_by: 'agentic-governance install-agentic-platform',
+    repo_slug: stack.repoSlug,
+    repo_display_name: stack.repoDisplayName,
+    overlay_family: stack.overlayFamily,
+    tech_stack: {
+      package_name: stack.packageName,
+      package_manager: stack.packageManager,
+      languages: stack.languages,
+      runtimes: stack.runtimes,
+      frameworks: stack.frameworks,
+      frontend: stack.frontend,
+      databases: stack.databases,
+      data_access: stack.dataAccess,
+      testing: stack.testing,
+      tooling: stack.tooling,
+      ci: stack.ci,
+      deployment: stack.deployment,
+    },
+    commands: {
+      test: stack.packageManager ? `${stack.packageManager} test` : null,
+      repo_gate_matrix: [
+        {
+          name: 'enterprise-eval-contracts',
+          command: 'node agentic-governance/scripts/validate-enterprise-kit.cjs',
+          when: 'after installing or updating the public enterprise kit',
+        },
+      ],
+    },
+    overlay_hints: stack.overlayHints,
+  };
+}
+
+function repoTraps(stack) {
+  return {
+    schema_version: 1,
+    generated_by: 'agentic-governance install-agentic-platform',
+    traps: [
+      {
+        id: 'artifact-truth-before-transcript-memory',
+        applies_when: ['all'],
+        rule: 'Resume from committed enterprise-state artifacts and repo-local overlays before relying on chat history.',
+      },
+      {
+        id: 'incumbent-stack-bias',
+        applies_when: ['stack-review', ...stack.frameworks, ...stack.databases],
+        rule: 'Prefer the detected incumbent stack unless the design proves a new technology domain is required.',
+      },
+      {
+        id: 'proof-matches-risk',
+        applies_when: ['verify', 'harness'],
+        rule: 'Require live data proof for data-sensitive work and headless browser proof for UI or rendered workflows.',
+      },
+    ],
+  };
+}
+
+function overlaySkill({ stack, stage }) {
+  const name = stage.replace(/^enterprise/, stack.overlayFamily);
+  const title = name
+    .split('-')
+    .map((part) => part[0].toUpperCase() + part.slice(1))
+    .join(' ');
+  const stackLine = [
+    stack.runtimes.length ? `runtime=${stack.runtimes.join(',')}` : null,
+    stack.frameworks.length ? `framework=${stack.frameworks.join(',')}` : null,
+    stack.frontend.length ? `frontend=${stack.frontend.join(',')}` : null,
+    stack.databases.length ? `database=${stack.databases.join(',')}` : null,
+    stack.testing.length ? `testing=${stack.testing.join(',')}` : null,
+  ].filter(Boolean).join('; ') || 'stack=unknown';
+
+  return `---
+name: ${name}
+description: Repo-local overlay for ${stack.repoDisplayName}. Use when ${stage} needs the detected tech stack, repo profile, traps, and proof rules.
+---
+# ${title}
+
+Generated by Agentic Governance from the detected stack:
+
+- ${stackLine}
+
+## Source Of Truth
+
+- Read \`.codex/enterprise-state/repo-profile.json\` before selecting tools or commands.
+- Read \`.codex/enterprise-state/repo-traps.json\` before planning, building, reviewing, or verifying.
+- Treat \`.codex/repo-skills/${stack.overlayFamily}-manifest.json\` as the overlay freshness record.
+
+## Routing
+
+Invoke \`${stage}\` after applying this repo-local context. Preserve incumbent stack choices unless the design proves a new technology domain is required.
+
+## Proof Rules
+
+- Use current source reads before implementation or review claims.
+- Use live or integration data proof when data-sensitive work touches ${stack.databases.length ? stack.databases.join(', ') : 'a database'}.
+- Use headless browser proof when UI or rendered-output workflows are touched${stack.frontend.length ? ` (${stack.frontend.join(', ')})` : ''}.
+- Fail closed when required commands, ownership, merge blockers, or verification evidence are unknown.
+`;
+}
+
+function manifest(stack) {
+  return {
+    schema_version: 1,
+    generated_by: 'agentic-governance install-agentic-platform',
+    repo_slug: stack.repoSlug,
+    repo_display_name: stack.repoDisplayName,
+    overlay_family: stack.overlayFamily,
+    detected_stack: stack,
+    generated_skills: ENTERPRISE_STAGES.map((stage) => stage.replace(/^enterprise/, stack.overlayFamily)),
+    profile_path: '.codex/enterprise-state/repo-profile.json',
+    traps_path: '.codex/enterprise-state/repo-traps.json',
+  };
+}
+
+function installEnterpriseKit({ target, codexHome, dryRun = false } = {}) {
+  const targetRoot = path.resolve(target || process.cwd());
+  const resolvedCodexHome = path.resolve(codexHome || path.join(process.env.HOME || process.cwd(), '.codex'));
+  const stack = detectTechStack(targetRoot);
+  const copied = [];
+  const written = [];
+
+  const skillsDest = path.join(resolvedCodexHome, 'skills');
+  for (const skill of ENTERPRISE_STAGES) {
+    const src = path.join(enterpriseSkillsRoot, skill);
+    if (!fs.existsSync(src)) {
+      throw new Error(`missing enterprise skill source: ${path.relative(root, src)}`);
+    }
+    copyTree(src, path.join(skillsDest, skill), dryRun, copied);
+  }
+
+  const mcpDest = path.join(resolvedCodexHome, 'mcp-servers');
+  for (const server of ['cortex-engine', 'skills-index', 'vault-index']) {
+    const src = path.join(mcpServersRoot, server);
+    if (!fs.existsSync(src)) {
+      throw new Error(`missing MCP server source: ${path.relative(root, src)}`);
+    }
+    copyTree(src, path.join(mcpDest, server), dryRun, copied);
+  }
+
+  writeJson(path.join(targetRoot, '.codex/enterprise-state/repo-profile.json'), repoProfile(stack), dryRun, written);
+  writeJson(path.join(targetRoot, '.codex/enterprise-state/repo-traps.json'), repoTraps(stack), dryRun, written);
+
+  const repoSkillsRoot = path.join(targetRoot, '.codex/repo-skills');
+  for (const stage of ENTERPRISE_STAGES) {
+    const overlayName = stage.replace(/^enterprise/, stack.overlayFamily);
+    writeText(
+      path.join(repoSkillsRoot, overlayName, 'SKILL.md'),
+      overlaySkill({ stack, stage }),
+      dryRun,
+      written,
+    );
+  }
+  writeJson(path.join(repoSkillsRoot, `${stack.overlayFamily}-manifest.json`), manifest(stack), dryRun, written);
+
+  return {
+    ok: true,
+    dryRun,
+    targetRoot,
+    codexHome: resolvedCodexHome,
+    stack,
+    copiedCount: copied.length,
+    writtenCount: written.length,
+    copied,
+    written,
+  };
+}
+
+if (require.main === module) {
+  try {
+    const result = installEnterpriseKit(parseArgs(process.argv.slice(2)));
+    console.log(JSON.stringify({
+      ok: result.ok,
+      dryRun: result.dryRun,
+      targetRoot: result.targetRoot,
+      codexHome: result.codexHome,
+      overlayFamily: result.stack.overlayFamily,
+      copiedCount: result.copiedCount,
+      writtenCount: result.writtenCount,
+    }, null, 2));
+  } catch (error) {
+    console.error(`install-agentic-platform failed: ${error.message}`);
+    process.exit(1);
+  }
+}
+
+module.exports = {
+  installEnterpriseKit,
+  manifest,
+  overlaySkill,
+  repoProfile,
+  repoTraps,
+};

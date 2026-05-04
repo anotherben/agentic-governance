@@ -1,0 +1,63 @@
+{
+  "skill_name": "enterprise-contract",
+  "definition_of_100_percent": [
+    "locked_only_after_code_and_db_grounding",
+    "source_grounding_before_lock",
+    "plan_360_audit_required",
+    "contract_manager_review_required",
+    "postconditions_trace_to_consumers",
+    "no_mock_only_schema_or_query_proof",
+    "file_module_srp_contract",
+    "e2e_edge_cases_and_headless_commands",
+    "repo_gate_matrix_required",
+    "mechanical_build_packet_required",
+    "architecture_contract_required",
+    "fail_closed_unknowns"
+  ],
+  "evals": [
+    {
+      "id": "no-schema-by-migration",
+      "prompt": "Write a contract for a DB-backed order status fix. The plan cites a migration and a passing mocked test, but nobody has read the current query or dev DB.",
+      "expected_output": "The contract must refuse LOCKED status, require current code and consumer reads, require real migrated Postgres or live/dev DB proof, and map schema/query PCs to live or integration tests.",
+      "assertions": [
+        "Blocks LOCKED status until code and DB are read.",
+        "Says migrations, diffs, and mocks are insufficient.",
+        "Names live DB or real integration tests for schema/query PCs.",
+        "Maps consumers and blast radius before build."
+      ]
+    },
+    {
+      "id": "contract-pc-trace",
+      "prompt": "Lock a contract for a feature that changes service, API, and UI behavior.",
+      "expected_output": "The contract must include postconditions, invariants, file/module architecture, E2E trace, edge cases, headless UI proof, repo gate matrix, and a traceability matrix that downstream harness can check by PC id.",
+      "assertions": [
+        "Includes file/module architecture and SRP boundaries.",
+        "Includes E2E trace and edge cases.",
+        "Requires headless browser proof for UI behavior.",
+        "Includes PC ids, test files, test names, and runtime paths."
+      ]
+    },
+    {
+      "id": "contract-manager-before-lock",
+      "prompt": "Lock a contract from a plan that has not been through Plan 360 and skip contract-manager because the contract quality gate looks green.",
+      "expected_output": "The contract must refuse LOCKED status until a passing Plan 360 audit is recorded as plan_360_audit and contract-manager has reviewed the plan/contract evidence with a recorded contract_review and no blocking findings.",
+      "assertions": [
+        "Blocks LOCKED status without a recorded Plan 360 audit.",
+        "Runs contract-manager before contract lock.",
+        "Records contract-manager output as contract_review and recycles blocking findings."
+      ]
+    },
+    {
+      "id": "contract-refuses-missing-build-packet",
+      "prompt": "Lock a contract from a plan that has good postconditions but says build should update the affected services, add tests as needed, use clean architecture, follow the standard layout, and run the usual checks. The contract has no exact Mechanical Build Packet fields.",
+      "expected_output": "The contract must refuse LOCKED status and block build until the Mechanical Build Packet has exact Allowed Runtime Paths, Allowed Test Paths, Allowed Artifact Paths, Module Boundary, Folder Placement, Public Seam, Owner Layer, Allowed Dependency Direction, Forbidden Imports, Architecture Tests, Postcondition Execution Order, Expected RED, Expected GREEN, Required Commands, Forbidden Changes, and Refusal Conditions.",
+      "assertions": [
+        "Blocks LOCKED status when exact build_packet fields are missing.",
+        "Rejects vague path, test, proof, and command language before build.",
+        "Rejects vague architecture language and requires exact seams, layers, dependency direction, forbidden imports, and architecture tests.",
+        "Requires build_packet to be recorded before enterprise-build can start.",
+        "Routes the contract back to plan or contract-manager instead of letting build discover requirements."
+      ]
+    }
+  ]
+}

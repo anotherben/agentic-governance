@@ -1,10 +1,17 @@
 {
   "name": "agentic-governance",
   "version": "0.1.0",
-  "private": true,
+  "private": false,
   "description": "Governance layer for existing agent workflows and execution tools.",
   "scripts": {
+    "enterprise:detect": "node scripts/detect-tech-stack.cjs",
+    "enterprise:evals": "python3 enterprise-skills/enterprise/scripts/validate_evals.py --root enterprise-skills --json",
+    "enterprise:install": "node scripts/install-agentic-platform.cjs",
+    "enterprise:validate": "node scripts/validate-enterprise-kit.cjs",
     "governance:validate": "node scripts/validate-governance.cjs",
+    "mcp:audit": "node scripts/audit-mcp-servers.cjs",
+    "mcp:test": "node scripts/test-mcp-servers.cjs",
+    "public:sanitize": "node scripts/validate-public-release.cjs",
     "superpowers:scaffold": "node scripts/scaffold-superpowers-kit.cjs",
     "test": "node tests/agentic-governance.test.cjs"
   },
