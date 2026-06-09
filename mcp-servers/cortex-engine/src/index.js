@@ -38,11 +38,29 @@ function escapeRegExp(str) {
   return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
+function hasOverlappingAlternation(pattern) {
+  const groupRegex = /\(([^()]*)\)([+*?]|\{\d*,\d*\})/g;
+  let match;
+  while ((match = groupRegex.exec(pattern)) !== null) {
+    const inner = match[1];
+    if (!inner.includes('|')) continue;
+    const alts = inner.split('|');
+    for (let i = 0; i < alts.length; i++) {
+      for (let j = i + 1; j < alts.length; j++) {
+        if (alts[i].startsWith(alts[j]) || alts[j].startsWith(alts[i])) return true;
+      }
+    }
+  }
+  return false;
+}
+
 function isSafeRegexPattern(pattern) {
   if (typeof pattern !== 'string' || pattern.length === 0) return false;
   if (pattern.length > MAX_REGEX_PATTERN_LENGTH) return false;
   // Reject nested quantifiers on groups, e.g. (a+)+ or (.*)*
   if (/\([^)]*[+*?][^)]*\)[+*?{]/.test(pattern)) return false;
+  // Reject overlapping alternation in quantified groups, e.g. (a|ab)+
+  if (hasOverlappingAlternation(pattern)) return false;
   const quantifiers = pattern.match(/[+*?]{1,2}|\{\d*,\d*\}/g) || [];
   if (quantifiers.length > 8) return false;
   return true;
@@ -201,6 +219,21 @@ class IndexEngine {
     return path.relative(this.projectRoot, absPath);
   }
 
+  _getIndexedFileContent(relPath) {
+    let content = this._contentCache.get(relPath);
+    if (content) return content;
+    const absPath = path.join(this.projectRoot, relPath);
+    try {
+      return fs.readFileSync(absPath, 'utf-8');
+    } catch {
+      return null;
+    }
+  }
+
+  _getIndexedFilePaths() {
+    return this.store.db.prepare('SELECT path FROM files').pluck().all();
+  }
+
   _setCacheContent(relPath, content) {
     if (this._contentCache.has(relPath)) {
       this._contentCache.delete(relPath);
@@ -349,12 +382,15 @@ class IndexEngine {
   }
 
   findText(pattern, opts = {}) {
-    // Simple grep-like search across cached files
+    // Simple grep-like search across indexed files
     const results = [];
     const regex = compileSearchRegex(pattern, opts.caseSensitive);
     if (!regex) return results;
 
-    for (const [filePath, content] of this._contentCache) {
+    for (const filePath of this._getIndexedFilePaths()) {
+      const content = this._getIndexedFileContent(filePath);
+      if (!content) continue;
+
       const lines = content.split('\n');
       lines.forEach((line, i) => {
         if (regex.test(line)) {
@@ -370,14 +406,17 @@ class IndexEngine {
   }
 
   findReferences(identifier) {
-    // Search across all cached files for the identifier (literal match)
+    // Search across all indexed files for the identifier (literal match)
     if (!identifier || typeof identifier !== 'string') return [];
     if (identifier.length > MAX_IDENTIFIER_LENGTH) return [];
 
     const results = [];
     const regex = new RegExp(`\\b${escapeRegExp(identifier)}\\b`);
 
-    for (const [filePath, content] of this._contentCache) {
+    for (const filePath of this._getIndexedFilePaths()) {
+      const content = this._getIndexedFileContent(filePath);
+      if (!content) continue;
+
       const lines = content.split('\n');
       lines.forEach((line, i) => {
         if (regex.test(line)) {
