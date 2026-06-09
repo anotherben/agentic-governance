@@ -7,6 +7,10 @@ const Parser = require('./parser');
 const Watcher = require('./watcher');
 const Tagger = require('./tagger');
 
+const DEFAULT_CONTENT_CACHE_MAX_SIZE = 500;
+const MAX_REGEX_PATTERN_LENGTH = 256;
+const MAX_IDENTIFIER_LENGTH = 256;
+
 const DEFAULT_EXTENSIONS = [
   '.js',
   '.jsx',
@@ -29,6 +33,47 @@ const DEFAULT_EXTENSIONS = [
   '.vue',
   '.svelte',
 ];
+
+function escapeRegExp(str) {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function hasOverlappingAlternation(pattern) {
+  const groupRegex = /\(([^()]*)\)([+*?]|\{\d*,\d*\})/g;
+  let match;
+  while ((match = groupRegex.exec(pattern)) !== null) {
+    const inner = match[1];
+    if (!inner.includes('|')) continue;
+    const alts = inner.split('|');
+    for (let i = 0; i < alts.length; i++) {
+      for (let j = i + 1; j < alts.length; j++) {
+        if (alts[i].startsWith(alts[j]) || alts[j].startsWith(alts[i])) return true;
+      }
+    }
+  }
+  return false;
+}
+
+function isSafeRegexPattern(pattern) {
+  if (typeof pattern !== 'string' || pattern.length === 0) return false;
+  if (pattern.length > MAX_REGEX_PATTERN_LENGTH) return false;
+  // Reject nested quantifiers on groups, e.g. (a+)+ or (.*)*
+  if (/\([^)]*[+*?][^)]*\)[+*?{]/.test(pattern)) return false;
+  // Reject overlapping alternation in quantified groups, e.g. (a|ab)+
+  if (hasOverlappingAlternation(pattern)) return false;
+  const quantifiers = pattern.match(/[+*?]{1,2}|\{\d*,\d*\}/g) || [];
+  if (quantifiers.length > 8) return false;
+  return true;
+}
+
+function compileSearchRegex(pattern, caseSensitive) {
+  if (!isSafeRegexPattern(pattern)) return null;
+  try {
+    return new RegExp(pattern, caseSensitive ? '' : 'i');
+  } catch {
+    return null;
+  }
+}
 
 class IndexEngine {
   constructor(projectRoot, config = {}) {
@@ -55,8 +100,10 @@ class IndexEngine {
       ignorePaths: config.ignorePaths || [],
     });
 
-    // File content cache for readSymbol
+    // File content cache for readSymbol / text search (LRU capped)
     this._contentCache = new Map();
+    this._contentCacheMaxSize =
+      config.contentCacheMaxSize ?? DEFAULT_CONTENT_CACHE_MAX_SIZE;
 
     this.watcher.on('add', (absPath) => this._indexFile(absPath));
     this.watcher.on('change', (absPath) => this._indexFile(absPath));
@@ -172,6 +219,32 @@ class IndexEngine {
     return path.relative(this.projectRoot, absPath);
   }
 
+  _getIndexedFileContent(relPath) {
+    let content = this._contentCache.get(relPath);
+    if (content) return content;
+    const absPath = path.join(this.projectRoot, relPath);
+    try {
+      return fs.readFileSync(absPath, 'utf-8');
+    } catch {
+      return null;
+    }
+  }
+
+  _getIndexedFilePaths() {
+    return this.store.db.prepare('SELECT path FROM files').pluck().all();
+  }
+
+  _setCacheContent(relPath, content) {
+    if (this._contentCache.has(relPath)) {
+      this._contentCache.delete(relPath);
+    }
+    this._contentCache.set(relPath, content);
+    while (this._contentCache.size > this._contentCacheMaxSize) {
+      const oldest = this._contentCache.keys().next().value;
+      this._contentCache.delete(oldest);
+    }
+  }
+
   _indexFile(absPath) {
     const relPath = this._relPath(absPath);
     let content;
@@ -186,7 +259,11 @@ class IndexEngine {
 
     // Check if file has changed
     const existing = this.store.getFile(relPath);
-    if (existing && existing.hash === hash) return; // No change
+    if (existing && existing.hash === hash) {
+      // Still populate cache after restart even when DB index is current
+      this._setCacheContent(relPath, content);
+      return;
+    }
 
     const language = this.parser.detectLanguage(relPath) || 'unknown';
     const file = this.store.upsertFile({
@@ -220,8 +297,8 @@ class IndexEngine {
 
     this.store.upsertTags(file.id, symbolTags);
 
-    // Cache content for readSymbol
-    this._contentCache.set(relPath, content);
+    // Cache content for readSymbol / text search
+    this._setCacheContent(relPath, content);
   }
 
   _removeFile(absPath) {
@@ -252,7 +329,7 @@ class IndexEngine {
       const absPath = path.join(this.projectRoot, filePath);
       try {
         content = fs.readFileSync(absPath, 'utf-8');
-        this._contentCache.set(filePath, content);
+        this._setCacheContent(filePath, content);
       } catch {
         return null;
       }
@@ -305,11 +382,15 @@ class IndexEngine {
   }
 
   findText(pattern, opts = {}) {
-    // Simple grep-like search across cached files
+    // Simple grep-like search across indexed files
     const results = [];
-    const regex = new RegExp(pattern, opts.caseSensitive ? '' : 'i');
+    const regex = compileSearchRegex(pattern, opts.caseSensitive);
+    if (!regex) return results;
 
-    for (const [filePath, content] of this._contentCache) {
+    for (const filePath of this._getIndexedFilePaths()) {
+      const content = this._getIndexedFileContent(filePath);
+      if (!content) continue;
+
       const lines = content.split('\n');
       lines.forEach((line, i) => {
         if (regex.test(line)) {
@@ -325,11 +406,17 @@ class IndexEngine {
   }
 
   findReferences(identifier) {
-    // Search across all cached files for the identifier
-    const results = [];
-    const regex = new RegExp(`\\b${identifier}\\b`);
+    // Search across all indexed files for the identifier (literal match)
+    if (!identifier || typeof identifier !== 'string') return [];
+    if (identifier.length > MAX_IDENTIFIER_LENGTH) return [];
 
-    for (const [filePath, content] of this._contentCache) {
+    const results = [];
+    const regex = new RegExp(`\\b${escapeRegExp(identifier)}\\b`);
+
+    for (const filePath of this._getIndexedFilePaths()) {
+      const content = this._getIndexedFileContent(filePath);
+      if (!content) continue;
+
       const lines = content.split('\n');
       lines.forEach((line, i) => {
         if (regex.test(line)) {
